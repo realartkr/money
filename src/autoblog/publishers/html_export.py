@@ -1,0 +1,28 @@
+"""exports/ 폴더에 HTML 파일로 저장한다. 네이버 블로그·티스토리처럼 자동 발행 API를
+쓰기 어려운 곳은 이 파일을 브라우저로 열어 본문을 복사해 붙여넣는다."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+from ..render import standalone_page
+from ..store import Draft
+
+
+class HtmlExportPublisher:
+    name = "html"
+
+    def __init__(self, out_dir: Path):
+        self.out_dir = out_dir
+
+    def publish(self, draft: Draft, body_html: str) -> dict:
+        self.out_dir.mkdir(parents=True, exist_ok=True)
+        path = self.out_dir / f"{draft.path.stem}.html"
+        page = standalone_page(
+            draft.title,
+            str(draft.meta.get("meta_description", "")),
+            body_html,
+            list(draft.meta.get("tags") or []),
+        )
+        path.write_text(page, encoding="utf-8")
+        return {"url": str(path), "remote_id": None}

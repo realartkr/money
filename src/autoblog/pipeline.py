@@ -1,0 +1,289 @@
+"""기획 → 자료조사 → 작성 → 품질검사 → (검토) → 발행 흐름."""
+
+from __future__ import annotations
+
+import os
+import re
+from dataclasses import dataclass, field
+from difflib import SequenceMatcher
+
+from . import prompts
+from .config import AffiliateLink, Config
+from .llm import LLM, LLMError
+from .publishers import Publisher, PublishError
+from .quality import check_article, has_errors
+from .render import ensure_disclosure, to_html
+from .store import BudgetExceeded, Draft, DraftStore, Topic, TopicStore, now_kst
+
+
+@dataclass
+class App:
+    cfg: Config
+    llm: LLM
+    publisher_factory: object = None  # () -> Publisher, 발행할 때만 만든다
+    log: list[str] = field(default_factory=list)
+
+    def __post_init__(self):
+        self.topics = TopicStore(self.cfg.data_dir / "topics.json")
+        self.drafts = DraftStore(self.cfg.drafts_dir)
+
+    def say(self, msg: str) -> None:
+        self.log.append(msg)
+        print(msg, flush=True)
+
+    @property
+    def affiliate_urls(self) -> list[str]:
+        return [link.url for link in self.cfg.affiliate.links]
+
+
+def _today() -> str:
+    d = now_kst()
+    return f"{d.year}년 {d.month}월 {d.day}일"
+
+
+def _similar(a: str, b: str) -> bool:
+    return SequenceMatcher(None, a.replace(" ", ""), b.replace(" ", "")).ratio() >= 0.8
+
+
+def _slugify(text: str, fallback: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
+    return slug[:60].strip("-") or fallback
+
+
+# ───────────────────────── 1. 글감 기획 ─────────────────────────
+
+
+def plan_topics(app: App, count: int | None = None) -> list[Topic]:
+    count = count or app.cfg.content.topics_per_plan
+    topics = app.topics.load()
+    existing = [t.title for t in topics] + [d.title for d in app.drafts.all()]
+
+    app.say(f"글감 {count}개를 기획합니다...")
+    result = app.llm.generate(
+        system=prompts.site_system(app.cfg),
+        prompt=prompts.plan_prompt(app.cfg, count, existing, _today()),
+        schema=prompts.TOPICS_SCHEMA,
+        max_tokens=16000,
+    )
+    data = result.json()
+
+    added: list[Topic] = []
+    seen = existing + [t.keyword for t in topics]
+    for item in data.get("topics", []):
+        title, keyword = item["title"].strip(), item["keyword"].strip()
+        if not title or any(_similar(title, s) or _similar(keyword, s) for s in seen):
+            continue
+        topic = Topic(
+            id=app.topics.next_id(topics),
+            keyword=keyword,
+            title=title,
+            intent=item.get("intent", "").strip(),
+            angle=item.get("angle", "").strip(),
+            created_at=now_kst().isoformat(),
+        )
+        topics.append(topic)
+        added.append(topic)
+        seen += [title, keyword]
+
+    app.topics.save(topics)
+    app.say(f"새 글감 {len(added)}개 추가 (비용 약 ${result.usd:.3f})")
+    for t in added:
+        app.say(f"  {t.id}  {t.title}")
+    return added
+
+
+# ───────────────────────── 2. 자료조사 + 작성 ─────────────────────────
+
+
+def _relevant_links(links: list[AffiliateLink], topic: Topic) -> list[AffiliateLink]:
+    text = f"{topic.title} {topic.keyword} {topic.angle} {topic.notes}"
+    picked = [l for l in links if not l.keywords or any(k in text for k in l.keywords)]
+    return picked[:15]
+
+
+def write_topic(app: App, topic: Topic) -> Draft:
+    cfg = app.cfg
+    today = _today()
+    cost = 0.0
+    research_text, sources = "", []
+
+    if cfg.llm.web_research:
+        app.say(f"[{topic.id}] 자료조사 중: {topic.title}")
+        research = app.llm.generate(
+            system=prompts.site_system(cfg),
+            prompt=prompts.research_prompt(topic.title, topic.keyword, topic.intent, topic.angle, today),
+            web_search=True,
+            max_tokens=16000,
+        )
+        research_text, sources, cost = research.text, research.sources, cost + research.usd
+
+    links = _relevant_links(cfg.affiliate.links, topic)
+    app.say(f"[{topic.id}] 본문 작성 중...")
+    result = app.llm.generate(
+        system=prompts.site_system(cfg),
+        prompt=prompts.write_prompt(
+            cfg,
+            title=topic.title,
+            keyword=topic.keyword,
+            intent=topic.intent,
+            angle=topic.angle,
+            notes=topic.notes,
+            research=research_text,
+            sources=sources,
+            links=links,
+            today=today,
+        ),
+        schema=prompts.ARTICLE_SCHEMA,
+        max_tokens=64000,
+    )
+    cost += result.usd
+    art = result.json()
+
+    body = ensure_disclosure(art["body_markdown"], cfg.affiliate.disclosure, app.affiliate_urls)
+    other_titles = [d.title for d in app.drafts.all()]
+    issues = check_article(
+        title=art["title"],
+        meta_description=art["meta_description"],
+        body=body,
+        fact_check=art["fact_check"],
+        min_chars=cfg.content.min_chars,
+        allowed_urls={s["url"] for s in sources} | {l.url for l in cfg.affiliate.links},
+        allowed_prefixes=[cfg.site.url, cfg.publish.wordpress.url if cfg.publish.target == "wordpress" else ""],
+        other_titles=other_titles,
+    )
+
+    slug = _slugify(art["slug"], topic.id)
+    draft = Draft(
+        meta={
+            "id": topic.id,
+            "status": "draft",
+            "title": art["title"].strip(),
+            "slug": slug,
+            "keyword": topic.keyword,
+            "meta_description": art["meta_description"].strip(),
+            "tags": [t.strip().lstrip("#") for t in art["tags"] if t.strip()][:8],
+            "created_at": now_kst().isoformat(),
+            "model": result.model,
+            "cost_usd": round(cost, 4),
+            "checks": issues,
+            "fact_check": art["fact_check"],
+            "sources": [s["url"] for s in sources],
+        },
+        body=body,
+        path=app.drafts.new_path(topic.id, slug),
+    )
+    draft.save()
+    app.say(f"[{topic.id}] 초안 저장: {draft.path.relative_to(cfg.root)} (비용 약 ${cost:.3f})")
+    for issue in issues:
+        app.say(f"    {issue}")
+    return draft
+
+
+def write_next(app: App, count: int | None = None) -> list[Draft]:
+    count = count or app.cfg.content.posts_per_run
+    written: list[Draft] = []
+    for _ in range(count):
+        topics = app.topics.load()
+        queue = [t for t in topics if t.status == "queued"]
+        if not queue:
+            app.say("대기 중인 글감이 없습니다. 먼저 `autoblog plan` 을 실행하세요.")
+            break
+        topic = queue[0]
+        try:
+            draft = write_topic(app, topic)
+        except BudgetExceeded:
+            raise
+        except (LLMError, KeyError, ValueError) as e:
+            topic.status, topic.error = "failed", str(e)[:500]
+            app.topics.save(topics)
+            app.say(f"[{topic.id}] 작성 실패: {e}")
+            continue
+        topic.status, topic.error = "drafted", ""
+        app.topics.save(topics)
+        written.append(draft)
+
+        if app.cfg.publish.auto_publish:
+            if draft.meta["checks"]:
+                app.say(f"[{topic.id}] 검사 항목이 있어 자동 발행하지 않고 검토 대기로 둡니다.")
+            else:
+                draft.meta["status"] = "approved"
+                draft.save()
+    return written
+
+
+# ───────────────────────── 3. 검토 ─────────────────────────
+
+
+def approve(app: App, key: str, force: bool = False) -> Draft:
+    draft = app.drafts.find(key)
+    if draft.status == "published":
+        raise ValueError(f"{draft.id} 는 이미 발행된 글입니다.")
+    errors = [c for c in draft.meta.get("checks") or [] if has_errors([c])]
+    if errors and not force:
+        raise ValueError(
+            "품질검사 오류가 있습니다. 본문을 고친 뒤 checks 를 지우거나, 확인했다면 --force 로 승인하세요:\n  "
+            + "\n  ".join(errors)
+        )
+    draft.meta["status"] = "approved"
+    draft.meta["approved_at"] = now_kst().isoformat()
+    draft.save()
+    return draft
+
+
+def reject(app: App, key: str) -> Draft:
+    draft = app.drafts.find(key)
+    draft.meta["status"] = "rejected"
+    draft.save()
+    return draft
+
+
+# ───────────────────────── 4. 발행 ─────────────────────────
+
+
+def publish_approved(app: App) -> list[Draft]:
+    pending = [d for d in app.drafts.all() if d.status == "approved"]
+    if not pending:
+        app.say("승인된(approved) 초안이 없습니다.")
+        return []
+    publisher: Publisher = app.publisher_factory()
+    done: list[Draft] = []
+    for draft in pending:
+        body = ensure_disclosure(draft.body, app.cfg.affiliate.disclosure, app.affiliate_urls)
+        body_html = to_html(body, app.affiliate_urls, app.cfg.site.url)
+        try:
+            out = publisher.publish(draft, body_html)
+        except PublishError as e:
+            app.say(f"[{draft.id}] 발행 실패: {e}")
+            continue
+        draft.body = body
+        draft.meta.update(
+            status="published",
+            published_at=now_kst().isoformat(),
+            published_to=publisher.name,
+            published_url=os.path.relpath(out["url"], app.cfg.root) if publisher.name == "html" else out["url"],
+        )
+        if out.get("remote_id") is not None:
+            draft.meta["remote_id"] = out["remote_id"]
+        draft.save()
+        done.append(draft)
+        app.say(f"[{draft.id}] 발행 완료 → {draft.meta['published_url']}")
+    return done
+
+
+# ───────────────────────── 5. 하루치 자동 실행 ─────────────────────────
+
+
+def run_daily(app: App) -> None:
+    """GitHub Actions 나 cron 이 매일 부르는 진입점.
+
+    순서: 승인된 글 발행 → 글감이 모자라면 기획 → 새 초안 작성 → (auto_publish 면) 바로 발행
+    """
+    publish_approved(app)
+
+    queued = [t for t in app.topics.load() if t.status == "queued"]
+    if len(queued) < app.cfg.content.min_queue:
+        plan_topics(app)
+
+    written = write_next(app)
+    if app.cfg.publish.auto_publish and any(d.status == "approved" for d in written):
+        publish_approved(app)
