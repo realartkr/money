@@ -16,7 +16,7 @@ class FakePagePublisher:
     def __init__(self):
         self.calls = []
 
-    def upsert_page(self, title, content_html, page_id=None):
+    def upsert_page(self, title, content_html, page_id=None, slug=""):
         self.calls.append((title, page_id))
         n = page_id or str(100 + len(self.calls))
         return {"url": f"https://my.blogspot.com/p/{n}.html", "remote_id": n}
@@ -105,3 +105,23 @@ def test_table_has_search_bar_and_row_data():
     R = load_rates(2026)
     net = compute(R, annual_salary=50_000_000, on_date=R["pension"]["periods"][-1]["from"])["net"]
     assert f'data-s="50000000" data-n="{net}"' in h, "검색에 쓰는 연봉·실수령액 값이 각 줄에 있어야 한다"
+
+
+def test_blogger_new_page_gets_english_address_then_korean_title():
+    seen = []
+
+    def handler(req):
+        if "oauth2" in str(req.url):
+            return httpx2.Response(200, json={"access_token": "AT"})
+        if req.url.path.endswith("/byurl"):
+            return httpx2.Response(200, json={"id": "7"})
+        body = json.loads(req.content)
+        seen.append((req.method, req.url.path, body["title"]))
+        return httpx2.Response(200, json={"id": "55", "url": "https://my.blogspot.com/p/salary-calculator.html"})
+
+    pub = BloggerPublisher(BloggerConfig(blog_url="https://my.blogspot.com"), "a", "b", "c",
+                           transport=httpx2.MockTransport(handler))
+    out = pub.upsert_page("연봉 실수령액 계산기", "<p>x</p>", slug="salary-calculator")
+    assert seen == [("POST", "/blogger/v3/blogs/7/pages", "salary calculator"),
+                    ("PUT", "/blogger/v3/blogs/7/pages/55", "연봉 실수령액 계산기")]
+    assert out["url"].endswith("/p/salary-calculator.html")

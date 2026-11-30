@@ -381,7 +381,7 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None) -> 
     for page in built:
         old = registry.get(page.slug, {})
         try:
-            out = publisher.upsert_page(page.title, page.html, old.get("remote_id"))
+            out = publisher.upsert_page(page.title, page.html, old.get("remote_id"), slug=page.slug)
         except PublishError as e:
             app.say(f"페이지 발행 실패 ({page.title}): {e}")
             continue

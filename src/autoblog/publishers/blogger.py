@@ -123,12 +123,20 @@ class BloggerPublisher:
         url = post.get("url") or f"https://www.blogger.com/blog/post/edit/{blog_id}/{post.get('id')}"
         return {"url": url, "remote_id": post.get("id")}
 
-    def upsert_page(self, title: str, content_html: str, page_id: str | None = None) -> dict:
-        """고정 페이지(계산기 등)를 만들거나 고친다."""
+    def upsert_page(self, title: str, content_html: str, page_id: str | None = None, slug: str = "") -> dict:
+        """고정 페이지(계산기 등)를 만들거나 고친다.
+
+        블로거는 처음 게시할 때의 제목으로 주소를 정한다. 한글 제목이면 '/p/blog-page_12.html' 처럼
+        뜻 없는 주소가 되므로, 새 페이지는 영어 제목(slug)으로 먼저 만들어 주소를 정한 뒤 한글 제목으로 바꾼다.
+        """
         blog_id = self.blog()["id"]
         body = {"kind": "blogger#page", "title": title, "content": content_html}
         if page_id:
             page = self._api("PUT", f"/blogs/{blog_id}/pages/{page_id}", json=body)
+        elif slug:
+            first = dict(body, title=slug.replace("-", " "))
+            page = self._api("POST", f"/blogs/{blog_id}/pages", params={"isDraft": "false"}, json=first)
+            page = self._api("PUT", f"/blogs/{blog_id}/pages/{page['id']}", json=dict(body, id=page["id"]))
         else:
             page = self._api("POST", f"/blogs/{blog_id}/pages", params={"isDraft": "false"}, json=body)
         return {"url": page.get("url", ""), "remote_id": page.get("id")}
