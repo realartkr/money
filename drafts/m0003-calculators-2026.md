@@ -1,18 +1,26 @@
 ---
 id: m0003
-status: approved
-title: "2026년 연봉·연말정산·양도세 계산기 모음"
+status: published
+title: 2026년 연봉·연말정산·양도세 계산기 모음
 slug: calculators-2026
-category: ""
-keyword: "연봉 실수령액 계산기"
-meta_description: "2026년 기준 연봉 실수령액 계산기와 연봉표, 2026년 귀속 연말정산 계산기, 주택 양도소득세 계산기를 한곳에 모았습니다. 모두 법령 원문 숫자로 계산합니다."
-tags: [연봉 실수령액, 연말정산, 양도소득세, 계산기]
-created_at: "2026-11-30T23:40:00+09:00"
-model: "직접 작성"
+category: ''
+keyword: 연봉 실수령액 계산기
+meta_description: 2026년 기준 연봉 실수령액 계산기와 연봉표, 2026년 귀속 연말정산 계산기, 주택 양도소득세 계산기를 한곳에 모았습니다. 모두 법령 원문 숫자로 계산합니다.
+tags:
+- 연봉 실수령액
+- 연말정산
+- 양도소득세
+- 계산기
+created_at: '2026-11-30T23:40:00+09:00'
+model: 직접 작성
 checks: []
 fact_check: []
 sources:
 - https://www.law.go.kr
+published_at: '2026-11-30T23:24:54+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/11/calculators-2026.html
+remote_id: '513900602229192095'
 ---
 
 이 블로그에서 만든 계산기를 한곳에 모았습니다. 모두 2026년 현행 법령 원문의 숫자로 계산하고, 입력한 금액은 내 브라우저 안에서만 계산되어 어디에도 저장되지 않습니다.
