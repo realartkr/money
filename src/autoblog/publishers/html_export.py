@@ -23,6 +23,10 @@ class HtmlExportPublisher:
             str(draft.meta.get("meta_description", "")),
             body_html,
             list(draft.meta.get("tags") or []),
+            str(draft.meta.get("category") or ""),
         )
         path.write_text(page, encoding="utf-8")
         return {"url": str(path), "remote_id": None}
+
+    def check(self) -> str:
+        return f"HTML 내보내기: {self.out_dir} 폴더에 저장합니다 (연결 필요 없음)"

@@ -11,6 +11,17 @@ import yaml
 
 
 @dataclass
+class Category:
+    """게시판 하나. 블로거에서는 라벨, 워드프레스에서는 카테고리가 된다."""
+
+    name: str = ""
+    description: str = ""
+    keywords: list[str] = field(default_factory=list)
+    # 틀리면 독자가 손해 보는 분야(지원금·세금 등): 공식 출처 우선, 기준일 명시, 자동 발행 금지
+    careful: bool = False
+
+
+@dataclass
 class SiteConfig:
     name: str = "내 블로그"
     url: str = ""
@@ -18,6 +29,17 @@ class SiteConfig:
     audience: str = ""
     tone: str = "친근하지만 과장 없이, 근거와 숫자로 설명하는 말투"
     seed_keywords: list[str] = field(default_factory=list)
+    categories: list[Category] = field(default_factory=list)
+
+    def board_list(self) -> list[Category]:
+        """게시판 목록. 설정에 없으면 주제 전체를 하나의 게시판으로 본다."""
+        return self.categories or [Category(name="일반", description=self.niche)]
+
+    def board(self, name: str) -> Category:
+        for c in self.board_list():
+            if c.name == name:
+                return c
+        return self.board_list()[0]
 
 
 @dataclass
@@ -62,10 +84,17 @@ class WordPressConfig:
 
 
 @dataclass
+class BloggerConfig:
+    blog_url: str = ""
+    status: str = "publish"
+
+
+@dataclass
 class PublishConfig:
     target: str = "html"
     auto_publish: bool = False
     wordpress: WordPressConfig = field(default_factory=WordPressConfig)
+    blogger: BloggerConfig = field(default_factory=BloggerConfig)
 
 
 @dataclass
@@ -101,6 +130,13 @@ _NESTED = {
     "affiliate": AffiliateConfig,
     "publish": PublishConfig,
     "wordpress": WordPressConfig,
+    "blogger": BloggerConfig,
+}
+
+# 목록 항목: (상위 설정, 항목 이름) → 각 원소의 설정 클래스
+_LISTS = {
+    (AffiliateConfig, "links"): AffiliateLink,
+    (SiteConfig, "categories"): Category,
 }
 
 
@@ -117,9 +153,9 @@ def _build(cls, raw: Any, where: str):
     for name, value in raw.items():
         if name in _NESTED and is_dataclass(_NESTED[name]):
             kwargs[name] = _build(_NESTED[name], value, f"{where}.{name}")
-        elif cls is AffiliateConfig and name == "links":
+        elif (cls, name) in _LISTS:
             kwargs[name] = [
-                _build(AffiliateLink, item, f"{where}.links[{i}]")
+                _build(_LISTS[(cls, name)], item, f"{where}.{name}[{i}]")
                 for i, item in enumerate(value or [])
             ]
         else:
@@ -146,10 +182,16 @@ def _validate(cfg: Config) -> None:
         raise ConfigError("site.niche(블로그 주제)를 config.yaml에 적어 주세요.")
     if cfg.llm.effort not in {"low", "medium", "high", "xhigh", "max"}:
         raise ConfigError("llm.effort 는 low / medium / high / xhigh / max 중 하나여야 합니다.")
-    if cfg.publish.target not in {"html", "wordpress"}:
-        raise ConfigError("publish.target 은 html 또는 wordpress 여야 합니다.")
-    if cfg.publish.wordpress.status not in {"publish", "draft"}:
-        raise ConfigError("publish.wordpress.status 는 publish 또는 draft 여야 합니다.")
+    if cfg.publish.target not in {"html", "wordpress", "blogger"}:
+        raise ConfigError("publish.target 은 html / wordpress / blogger 중 하나여야 합니다.")
+    for name in ("wordpress", "blogger"):
+        if getattr(cfg.publish, name).status not in {"publish", "draft"}:
+            raise ConfigError(f"publish.{name}.status 는 publish 또는 draft 여야 합니다.")
+    names = [c.name.strip() for c in cfg.site.categories]
+    if any(not n for n in names):
+        raise ConfigError("site.categories 의 게시판마다 name 을 적어 주세요.")
+    if len(set(names)) != len(names):
+        raise ConfigError("site.categories 에 이름이 같은 게시판이 있습니다.")
     for link in cfg.affiliate.links:
         if not link.url.startswith(("http://", "https://")):
             raise ConfigError(f"제휴 링크 '{link.name}'의 url이 올바르지 않습니다: {link.url!r}")

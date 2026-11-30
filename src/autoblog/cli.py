@@ -8,6 +8,7 @@
     autoblog publish           승인된 초안 발행
     autoblog run               하루치 자동 실행 (발행 → 기획 → 작성)
     autoblog usage             이번 달 API 사용액
+    autoblog check             발행처 연결 확인 (글은 올리지 않음)
 """
 
 from __future__ import annotations
@@ -26,6 +27,15 @@ from .store import BudgetExceeded, UsageLedger
 
 def _publisher_factory(cfg):
     def make():
+        if cfg.publish.target == "blogger":
+            from .publishers.blogger import BloggerPublisher
+
+            return BloggerPublisher(
+                cfg.publish.blogger,
+                os.environ.get("BLOGGER_CLIENT_ID", ""),
+                os.environ.get("BLOGGER_CLIENT_SECRET", ""),
+                os.environ.get("BLOGGER_REFRESH_TOKEN", ""),
+            )
         if cfg.publish.target == "wordpress":
             from .publishers.wordpress import WordPressPublisher
 
@@ -54,7 +64,7 @@ def cmd_list(app: pipeline.App) -> None:
     failed = [t for t in topics if t.status == "failed"]
     print(f"글감: 대기 {len(queued)}개 / 전체 {len(topics)}개")
     for t in queued[:10]:
-        print(f"  {t.id}  {t.title}")
+        print(f"  {t.id}  [{t.category}] {t.title}")
     if len(queued) > 10:
         print(f"  ... 외 {len(queued) - 10}개")
     for t in failed:
@@ -66,7 +76,8 @@ def cmd_list(app: pipeline.App) -> None:
     for d in drafts:
         checks = d.meta.get("checks") or []
         flag = f"  (검사 {len(checks)}건)" if checks and d.status == "draft" else ""
-        print(f"  {d.id}  [{labels.get(d.status, d.status)}] {d.title}{flag}")
+        board = d.meta.get("category", "")
+        print(f"  {d.id}  [{labels.get(d.status, d.status)}] ({board}) {d.title}{flag}")
 
 
 def cmd_usage(app: pipeline.App) -> None:
@@ -96,6 +107,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("publish", help="승인된 초안 발행")
     sub.add_parser("run", help="하루치 자동 실행")
     sub.add_parser("usage", help="API 사용액 보기")
+    sub.add_parser("check", help="발행처 연결 확인")
 
     args = parser.parse_args(argv)
     try:
@@ -118,6 +130,8 @@ def main(argv: list[str] | None = None) -> int:
             pipeline.run_daily(app)
         elif args.cmd == "usage":
             cmd_usage(app)
+        elif args.cmd == "check":
+            pipeline.check_connection(app)
     except BudgetExceeded as e:
         print(f"예산 초과로 멈춤: {e}", file=sys.stderr)
         return 2

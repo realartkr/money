@@ -187,3 +187,11 @@ def test_broken_topics_json_has_readable_error(tmp_path):
     (tmp_path / "topics.json").write_text('[{"id": "t0001",}]', encoding="utf-8")
     with pytest.raises(ValueError, match="형식이 깨졌습니다"):
         TopicStore(tmp_path / "topics.json").load()
+
+
+def test_similar_title_keeps_different_topics():
+    from autoblog.quality import similar_title
+
+    assert not similar_title("연말정산 월세 세액공제 받는 조건", "연말정산 의료비 세액공제 받는 조건")
+    assert not similar_title("아이폰 배터리 오래 쓰는 법", "갤럭시 배터리 오래 쓰는 법")
+    assert similar_title("원룸 전기요금 한 달 평균과 줄이는 법", "원룸 전기요금 한달 평균과 줄이는 법!")

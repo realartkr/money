@@ -43,9 +43,10 @@ class Topic:
     id: str
     keyword: str
     title: str
+    category: str = ""  # 게시판 이름
     intent: str = ""
     angle: str = ""
-    notes: str = ""  # 직접 경험·의견 메모를 적어 두면 글에 반영된다
+    notes: str = ""  # (선택) 직접 경험·의견 메모를 적어 두면 글에 반영된다
     status: str = "queued"  # queued | drafted | skipped | failed
     created_at: str = ""
     error: str = ""

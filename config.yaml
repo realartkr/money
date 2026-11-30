@@ -5,17 +5,31 @@
 # ─────────────────────────────────────────────────────────────
 
 site:
-  name: "살림 가계부"                                    # ← 바꾸세요: 블로그 이름
-  url: ""                                                # 내 블로그 주소 (내부 링크 허용용, 비워둬도 됨)
-  niche: "1인 가구를 위한 생활비 절약과 살림 노하우"     # ← 바꾸세요: 주제는 좁을수록 유리합니다
-  audience: "자취를 시작한 20~30대 직장인"               # ← 바꾸세요: 누가 읽나요?
+  name: "생활 정보 노트"                                  # ← 바꾸세요: 블로그 이름
+  url: ""                                                # 내 블로그 주소 (블로거면 https://○○.blogspot.com)
+  niche: "생활에 바로 쓰는 실용 정보: 절약, IT, 정부지원·세금, 취미"
+  audience: "살림과 돈 관리를 스스로 챙기는 20~40대"
   tone: "친근하지만 과장 없이, 근거와 숫자로 설명하는 말투"
-  # 글감 기획의 출발점이 되는 검색어
-  seed_keywords:                                         # ← 바꾸세요
-    - 자취 생활비 절약
-    - 전기요금 아끼는 법
-    - 원룸 수납 정리
-    - 자취 필수템
+  # 모든 게시판에 공통으로 쓰는 출발점 검색어 (비워둬도 됨)
+  seed_keywords: []
+
+  # 게시판 목록. 글감은 게시판마다 고르게 기획되고, 매일 게시판을 돌아가며 한 편씩 씁니다.
+  # 블로거에서는 '라벨', 워드프레스에서는 '카테고리'로 올라갑니다.
+  # careful: true 인 게시판은 공식 출처를 우선 조사하고 기준 날짜를 적으며, 자동 발행하지 않습니다.
+  categories:
+    - name: 생활비 절약
+      description: "공과금·통신비·구독료 절약, 가성비 살림템, 정리·수납, 자취 준비"
+      keywords: [전기요금 절약, 알뜰폰 요금제, 구독 서비스 정리, 원룸 수납]
+    - name: IT·전자기기
+      description: "스마트폰·노트북 활용 팁, 앱 사용법, 가전 고르는 법, 구독 서비스 비교"
+      keywords: [아이폰 설정, 갤럭시 꿀팁, 노트북 고르는 법, 무선청소기 비교]
+    - name: 정부지원·세금
+      description: "지원금·정책 신청 방법, 연말정산·세금 환급, 생활 행정(민원·서류), 카드·포인트 혜택"
+      keywords: [청년 월세 지원, 연말정산 공제, 정부24 서류 발급, 근로장려금]
+      careful: true
+    - name: 취미·라이프
+      description: "캠핑, 홈카페, 반려동물 등 취미 입문 가이드와 장비 고르는 법"
+      keywords: [캠핑 입문 장비, 홈카페 머신, 강아지 용품, 고양이 사료 고르기]
 
 llm:
   model: claude-opus-5-5     # 비용을 절반으로 줄이려면 claude-sonnet-5-5
@@ -44,13 +58,17 @@ affiliate:
   #     note: "개별 스위치로 대기전력 차단"
 
 publish:
+  # blogger   : 구글 블로거에 자동 발행 (무료, BLOGGER_* 키 3개 필요 — README 참고)
   # html      : exports/ 폴더에 HTML 파일로 저장 (네이버·티스토리에 복사-붙여넣기)
-  # wordpress : 워드프레스에 API로 자동 발행 (.env에 WP_USERNAME, WP_APP_PASSWORD 필요)
-  target: html
+  # wordpress : 워드프레스에 API로 자동 발행 (WP_USERNAME, WP_APP_PASSWORD 필요)
+  target: blogger
   # true면 품질검사를 통과한 글을 사람 검토 없이 바로 발행합니다.
-  # 워드프레스 status를 draft로 두고 true로 켜면 "워드프레스 임시글함에서 검토"하는 방식이 됩니다.
+  # 블로거/워드프레스 status를 draft로 두고 true로 켜면 "블로그 임시글함에서 검토"하는 방식이 됩니다.
   auto_publish: false
+  blogger:
+    blog_url: "https://○○.blogspot.com"   # ← 블로그를 만든 뒤 주소로 바꾸세요
+    status: publish                        # publish(바로 공개) | draft(임시글로 올리기)
   wordpress:
     url: "https://example.com"   # ← 워드프레스 쓸 때 바꾸세요
     status: publish              # publish(바로 공개) | draft(임시글로 올리기)
-    category_ids: []             # 워드프레스 카테고리 번호 (예: [3])
+    category_ids: []             # 비워두면 게시판 이름으로 카테고리를 자동으로 만듭니다

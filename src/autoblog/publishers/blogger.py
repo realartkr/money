@@ -1,0 +1,139 @@
+"""구글 블로거(Blogger) API v3 로 글을 올린다.
+
+비밀번호 대신 구글이 발급하는 3가지 값을 쓴다 (README 의 '블로거 연결하기' 참고).
+  BLOGGER_CLIENT_ID, BLOGGER_CLIENT_SECRET : 구글 클라우드에서 만든 OAuth 클라이언트
+  BLOGGER_REFRESH_TOKEN                    : 내 블로그에 글쓰기를 허용하고 받은 키
+"""
+
+from __future__ import annotations
+
+import httpx2
+
+from ..config import BloggerConfig
+from ..store import Draft
+from . import PublishError
+
+TOKEN_URL = "https://oauth2.googleapis.com/token"
+API = "https://www.googleapis.com/blogger/v3"
+LABELS_MAX_CHARS = 200  # 블로거는 한 글의 라벨 전체 길이를 제한한다
+
+
+class BloggerPublisher:
+    name = "blogger"
+
+    def __init__(
+        self,
+        cfg: BloggerConfig,
+        client_id: str,
+        client_secret: str,
+        refresh_token: str,
+        transport: httpx2.BaseTransport | None = None,
+    ):
+        if not cfg.blog_url or "○○" in cfg.blog_url or not cfg.blog_url.startswith("http"):
+            raise PublishError("config.yaml 의 publish.blogger.blog_url 에 내 블로그 주소를 적어 주세요.")
+        missing = [
+            n
+            for n, v in (
+                ("BLOGGER_CLIENT_ID", client_id),
+                ("BLOGGER_CLIENT_SECRET", client_secret),
+                ("BLOGGER_REFRESH_TOKEN", refresh_token),
+            )
+            if not v
+        ]
+        if missing:
+            raise PublishError(f"블로거 연결 키가 없습니다: {', '.join(missing)} (.env 또는 GitHub Secrets)")
+        self.cfg = cfg
+        self._creds = (client_id, client_secret, refresh_token)
+        self.http = httpx2.Client(timeout=30.0, transport=transport)
+        self._token: str | None = None
+        self._blog: dict | None = None
+
+    # ── 인증 ──
+
+    def _access_token(self) -> str:
+        if self._token:
+            return self._token
+        client_id, client_secret, refresh_token = self._creds
+        r = self.http.post(
+            TOKEN_URL,
+            data={
+                "client_id": client_id,
+                "client_secret": client_secret,
+                "refresh_token": refresh_token,
+                "grant_type": "refresh_token",
+            },
+        )
+        if r.status_code >= 400:
+            err = (r.json() if r.headers.get("content-type", "").startswith("application/json") else {}).get("error")
+            if err == "invalid_grant":
+                raise PublishError(
+                    "블로거 연결이 만료됐습니다. 구글 클라우드의 앱 상태가 '테스트'면 7일마다 만료되니 "
+                    "'프로덕션'으로 게시한 뒤 BLOGGER_REFRESH_TOKEN 을 다시 발급하세요. "
+                    "(구글 비밀번호를 바꿔도 만료됩니다)"
+                )
+            if err == "invalid_client":
+                raise PublishError("BLOGGER_CLIENT_ID / BLOGGER_CLIENT_SECRET 이 올바르지 않습니다.")
+            raise PublishError(f"구글 인증 실패 ({r.status_code}): {r.text[:200]}")
+        self._token = r.json()["access_token"]
+        return self._token
+
+    def _api(self, method: str, path: str, **kw) -> dict:
+        r = self.http.request(
+            method, API + path, headers={"Authorization": f"Bearer {self._access_token()}"}, **kw
+        )
+        if r.status_code == 403:
+            raise PublishError(
+                "블로거 API 접근이 거부됐습니다. 구글 클라우드에서 'Blogger API v3' 를 사용 설정했는지, "
+                "키를 발급한 구글 계정이 이 블로그의 관리자인지 확인하세요."
+            )
+        if r.status_code == 404:
+            raise PublishError(f"블로그를 찾지 못했습니다. publish.blogger.blog_url 을 확인하세요: {self.cfg.blog_url}")
+        if r.status_code >= 400:
+            raise PublishError(f"블로거 API 오류 ({r.status_code}): {r.text[:300]}")
+        return r.json()
+
+    def blog(self) -> dict:
+        if self._blog is None:
+            self._blog = self._api("GET", "/blogs/byurl", params={"url": self.cfg.blog_url})
+        return self._blog
+
+    # ── 발행 ──
+
+    @staticmethod
+    def labels_for(draft: Draft) -> list[str]:
+        """게시판(라벨)만 붙인다. 태그까지 라벨로 넣으면 게시판 메뉴가 어지러워진다."""
+        category = str(draft.meta.get("category") or "").strip()
+        return [category[:LABELS_MAX_CHARS]] if category else []
+
+    def publish(self, draft: Draft, body_html: str) -> dict:
+        blog_id = self.blog()["id"]
+        body = {
+            "kind": "blogger#post",
+            "title": draft.title,
+            "content": body_html,
+            "labels": self.labels_for(draft),
+        }
+        is_draft = self.cfg.status == "draft"
+        post = self._api(
+            "POST",
+            f"/blogs/{blog_id}/posts/",
+            params={"isDraft": "true" if is_draft else "false"},
+            json=body,
+        )
+        url = post.get("url") or f"https://www.blogger.com/blog/post/edit/{blog_id}/{post.get('id')}"
+        return {"url": url, "remote_id": post.get("id")}
+
+    def upsert_page(self, title: str, content_html: str, page_id: str | None = None) -> dict:
+        """고정 페이지(계산기 등)를 만들거나 고친다."""
+        blog_id = self.blog()["id"]
+        body = {"kind": "blogger#page", "title": title, "content": content_html}
+        if page_id:
+            page = self._api("PUT", f"/blogs/{blog_id}/pages/{page_id}", json=body)
+        else:
+            page = self._api("POST", f"/blogs/{blog_id}/pages", params={"isDraft": "false"}, json=body)
+        return {"url": page.get("url", ""), "remote_id": page.get("id")}
+
+    def check(self) -> str:
+        b = self.blog()
+        posts = (b.get("posts") or {}).get("totalItems", 0)
+        return f"연결 성공: '{b.get('name', '')}' ({b.get('url', '')}, 글 {posts}개)"

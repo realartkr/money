@@ -16,6 +16,19 @@ _URL = re.compile(r"https?://[^\s)\]>\"'<]+")
 _HYPE = ["무조건", "100%", "백퍼", "완치", "부작용 없", "절대 손해", "최저가 보장", "효과 보장"]
 
 
+def normalize_text(text: str) -> str:
+    """띄어쓰기·문장부호·대소문자를 무시하고 비교하기 위한 형태."""
+    return re.sub(r"[\W_]+", "", text.lower())
+
+
+def similar_title(a: str, b: str) -> bool:
+    """거의 같은 제목인지. '월세 세액공제' / '의료비 세액공제' 처럼 핵심어가 다른 글은 통과시킨다."""
+    na, nb = normalize_text(a), normalize_text(b)
+    if not na or not nb:
+        return False
+    return na == nb or SequenceMatcher(None, na, nb).ratio() >= 0.9
+
+
 def normalize_url(url: str) -> str:
     url = url.strip().rstrip(".,;:!?")
     url = url.split("#", 1)[0]
@@ -77,8 +90,7 @@ def check_article(
             issues.append(f"{WARN} 과장·단정 표현 '{word}'이(가) 있습니다.")
 
     for other in other_titles:
-        ratio = SequenceMatcher(None, title, other).ratio()
-        if ratio >= 0.85:
+        if similar_title(title, other):
             issues.append(f"{ERROR} 기존 글과 제목이 거의 같습니다: '{other}'")
             break
 

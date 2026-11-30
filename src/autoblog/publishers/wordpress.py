@@ -44,18 +44,19 @@ class WordPressPublisher:
             raise PublishError(f"{what} 실패 ({r.status_code}): {r.text[:300]}")
         return r.json()
 
-    def _tag_id(self, name: str) -> int:
-        found = self._check(self.http.get("/tags", params={"search": name, "per_page": 100}), "태그 검색")
-        for tag in found:
-            if str(tag.get("name", "")).lower() == name.lower():
-                return int(tag["id"])
-        r = self.http.post("/tags", json={"name": name})
+    def _term_id(self, kind: str, name: str) -> int:
+        """태그(kind='tags')나 카테고리(kind='categories')를 이름으로 찾고, 없으면 만든다."""
+        found = self._check(self.http.get(f"/{kind}", params={"search": name, "per_page": 100}), "분류 검색")
+        for term in found:
+            if str(term.get("name", "")).lower() == name.lower():
+                return int(term["id"])
+        r = self.http.post(f"/{kind}", json={"name": name})
         if r.status_code == 400 and r.json().get("code") == "term_exists":
             return int(r.json()["data"]["term_id"])
-        return int(self._check(r, "태그 생성")["id"])
+        return int(self._check(r, "분류 생성")["id"])
 
     def publish(self, draft: Draft, body_html: str) -> dict:
-        tags = [self._tag_id(t) for t in (draft.meta.get("tags") or []) if str(t).strip()]
+        tags = [self._term_id("tags", str(t)) for t in (draft.meta.get("tags") or []) if str(t).strip()]
         payload = {
             "title": draft.title,
             "content": body_html,
@@ -64,7 +65,14 @@ class WordPressPublisher:
             "status": self.cfg.status,
             "tags": tags,
         }
+        category = str(draft.meta.get("category") or "").strip()
         if self.cfg.category_ids:
             payload["categories"] = list(self.cfg.category_ids)
+        elif category:
+            payload["categories"] = [self._term_id("categories", category)]
         post = self._check(self.http.post("/posts", json=payload), "글 발행")
         return {"url": post.get("link", ""), "remote_id": post.get("id")}
+
+    def check(self) -> str:
+        me = self._check(self.http.get("/users/me", params={"context": "edit"}), "연결 확인")
+        return f"연결 성공: {self.cfg.url} (사용자 '{me.get('name', '')}')"

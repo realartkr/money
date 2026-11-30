@@ -2,6 +2,7 @@
 #
 # 준비: 저장소 Settings → Secrets and variables → Actions → New repository secret
 #   ANTHROPIC_API_KEY  (필수)
+#   BLOGGER_CLIENT_ID, BLOGGER_CLIENT_SECRET, BLOGGER_REFRESH_TOKEN  (블로거로 발행할 때)
 #   WP_USERNAME, WP_APP_PASSWORD  (워드프레스로 발행할 때만)
 #
 # 검토: drafts/ 폴더의 글을 GitHub에서 열어 ✏️ 편집 → 맨 위 status: draft 를
@@ -18,7 +19,7 @@ on:
         description: "실행할 명령"
         type: choice
         default: run
-        options: [run, plan, write, publish]
+        options: [run, plan, write, publish, check]
 
 permissions:
   contents: write
@@ -46,6 +47,9 @@ jobs:
       - name: 실행
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BLOGGER_CLIENT_ID: ${{ secrets.BLOGGER_CLIENT_ID }}
+          BLOGGER_CLIENT_SECRET: ${{ secrets.BLOGGER_CLIENT_SECRET }}
+          BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
           WP_USERNAME: ${{ secrets.WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
         run: autoblog ${{ inputs.command || 'run' }}

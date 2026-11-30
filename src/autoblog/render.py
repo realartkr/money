@@ -46,7 +46,7 @@ def to_html(body: str, affiliate_urls: list[str], site_url: str = "") -> str:
     return _A_TAG.sub(fix, out)
 
 
-def standalone_page(title: str, meta_description: str, body_html: str, tags: list[str]) -> str:
+def standalone_page(title: str, meta_description: str, body_html: str, tags: list[str], category: str = "") -> str:
     """네이버·티스토리 편집기에 붙여넣기 좋게 만든 단독 HTML 페이지."""
     t = html.escape(title)
     d = html.escape(meta_description)
@@ -70,7 +70,7 @@ def standalone_page(title: str, meta_description: str, body_html: str, tags: lis
 <body>
 <!-- 아래 '본문 시작'부터 '본문 끝'까지 브라우저에서 드래그해 복사한 뒤 블로그 편집기에 붙여넣으세요. -->
 <h1>{t}</h1>
-<p class="meta">요약: {d}<br>태그: {tag_line}</p>
+<p class="meta">게시판: {html.escape(category)}<br>요약: {d}<br>태그: {tag_line}</p>
 <hr>
 <!-- 본문 시작 -->
 {body_html}

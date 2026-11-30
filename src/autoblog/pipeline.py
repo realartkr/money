@@ -5,13 +5,12 @@ from __future__ import annotations
 import os
 import re
 from dataclasses import dataclass, field
-from difflib import SequenceMatcher
 
 from . import prompts
-from .config import AffiliateLink, Config
+from .config import AffiliateLink, Category, Config
 from .llm import LLM, LLMError
 from .publishers import Publisher, PublishError
-from .quality import check_article, has_errors
+from .quality import WARN, check_article, has_errors, normalize_text, similar_title
 from .render import ensure_disclosure, to_html
 from .store import BudgetExceeded, Draft, DraftStore, Topic, TopicStore, now_kst
 
@@ -41,10 +40,6 @@ def _today() -> str:
     return f"{d.year}년 {d.month}월 {d.day}일"
 
 
-def _similar(a: str, b: str) -> bool:
-    return SequenceMatcher(None, a.replace(" ", ""), b.replace(" ", "")).ratio() >= 0.8
-
-
 def _slugify(text: str, fallback: str) -> str:
     slug = re.sub(r"[^a-z0-9]+", "-", text.lower()).strip("-")
     return slug[:60].strip("-") or fallback
@@ -53,42 +48,64 @@ def _slugify(text: str, fallback: str) -> str:
 # ───────────────────────── 1. 글감 기획 ─────────────────────────
 
 
+def allocate(boards: list[Category], waiting: dict[str, int], count: int) -> list[tuple[Category, int]]:
+    """대기 글감이 적은 게시판부터 한 개씩 돌아가며 배분한다."""
+    have = {b.name: waiting.get(b.name, 0) for b in boards}
+    give = {b.name: 0 for b in boards}
+    for _ in range(count):
+        name = min(boards, key=lambda b: (have[b.name] + give[b.name], boards.index(b))).name
+        give[name] += 1
+    return [(b, give[b.name]) for b in boards]
+
+
 def plan_topics(app: App, count: int | None = None) -> list[Topic]:
     count = count or app.cfg.content.topics_per_plan
+    boards = app.cfg.site.board_list()
     topics = app.topics.load()
     existing = [t.title for t in topics] + [d.title for d in app.drafts.all()]
+    waiting: dict[str, int] = {}
+    for t in topics:
+        if t.status == "queued":
+            waiting[t.category] = waiting.get(t.category, 0) + 1
+    allocation = allocate(boards, waiting, count)
 
-    app.say(f"글감 {count}개를 기획합니다...")
+    plan = ", ".join(f"{b.name} {n}" for b, n in allocation if n)
+    app.say(f"글감 {count}개를 기획합니다 ({plan})...")
     result = app.llm.generate(
         system=prompts.site_system(app.cfg),
-        prompt=prompts.plan_prompt(app.cfg, count, existing, _today()),
-        schema=prompts.TOPICS_SCHEMA,
+        prompt=prompts.plan_prompt(app.cfg, allocation, existing, _today()),
+        schema=prompts.topics_schema([b.name for b in boards]),
         max_tokens=16000,
     )
     data = result.json()
 
     added: list[Topic] = []
-    seen = existing + [t.keyword for t in topics]
+    seen_titles = list(existing)
+    seen_keywords = {normalize_text(t.keyword) for t in topics}
     for item in data.get("topics", []):
         title, keyword = item["title"].strip(), item["keyword"].strip()
-        if not title or any(_similar(title, s) or _similar(keyword, s) for s in seen):
+        if not title or normalize_text(keyword) in seen_keywords:
+            continue  # 같은 검색어를 두 글이 노리면 서로 순위를 깎아 먹는다
+        if any(similar_title(title, s) for s in seen_titles):
             continue
         topic = Topic(
             id=app.topics.next_id(topics),
             keyword=keyword,
             title=title,
+            category=app.cfg.site.board(item.get("category", "")).name,
             intent=item.get("intent", "").strip(),
             angle=item.get("angle", "").strip(),
             created_at=now_kst().isoformat(),
         )
         topics.append(topic)
         added.append(topic)
-        seen += [title, keyword]
+        seen_titles.append(title)
+        seen_keywords.add(normalize_text(keyword))
 
     app.topics.save(topics)
     app.say(f"새 글감 {len(added)}개 추가 (비용 약 ${result.usd:.3f})")
     for t in added:
-        app.say(f"  {t.id}  {t.title}")
+        app.say(f"  {t.id}  [{t.category}] {t.title}")
     return added
 
 
@@ -103,15 +120,24 @@ def _relevant_links(links: list[AffiliateLink], topic: Topic) -> list[AffiliateL
 
 def write_topic(app: App, topic: Topic) -> Draft:
     cfg = app.cfg
+    board = cfg.site.board(topic.category)
     today = _today()
     cost = 0.0
     research_text, sources = "", []
 
-    if cfg.llm.web_research:
-        app.say(f"[{topic.id}] 자료조사 중: {topic.title}")
+    # 정확성이 중요한 게시판은 설정과 상관없이 항상 자료조사를 한다
+    if cfg.llm.web_research or board.careful:
+        app.say(f"[{topic.id}] 자료조사 중: [{board.name}] {topic.title}")
         research = app.llm.generate(
             system=prompts.site_system(cfg),
-            prompt=prompts.research_prompt(topic.title, topic.keyword, topic.intent, topic.angle, today),
+            prompt=prompts.research_prompt(
+                title=topic.title,
+                keyword=topic.keyword,
+                intent=topic.intent,
+                angle=topic.angle,
+                board=board,
+                today=today,
+            ),
             web_search=True,
             max_tokens=16000,
         )
@@ -123,6 +149,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
         system=prompts.site_system(cfg),
         prompt=prompts.write_prompt(
             cfg,
+            board=board,
             title=topic.title,
             keyword=topic.keyword,
             intent=topic.intent,
@@ -151,6 +178,8 @@ def write_topic(app: App, topic: Topic) -> Draft:
         allowed_prefixes=[cfg.site.url, cfg.publish.wordpress.url if cfg.publish.target == "wordpress" else ""],
         other_titles=other_titles,
     )
+    if board.careful:
+        issues.append(f"{WARN} '{board.name}' 게시판 글입니다. 금액·자격·기간을 공식 사이트와 대조한 뒤 승인하세요.")
 
     slug = _slugify(art["slug"], topic.id)
     draft = Draft(
@@ -159,6 +188,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
             "status": "draft",
             "title": art["title"].strip(),
             "slug": slug,
+            "category": board.name,
             "keyword": topic.keyword,
             "meta_description": art["meta_description"].strip(),
             "tags": [t.strip().lstrip("#") for t in art["tags"] if t.strip()][:8],
@@ -179,6 +209,19 @@ def write_topic(app: App, topic: Topic) -> Draft:
     return draft
 
 
+def next_topic(app: App, queue: list[Topic]) -> Topic:
+    """지금까지 쓴 글이 가장 적은 게시판의 글감을 고른다 (같으면 먼저 기획된 것)."""
+    written: dict[str, int] = {}
+    for d in app.drafts.all():
+        name = str(d.meta.get("category", ""))
+        written[name] = written.get(name, 0) + 1
+    order = {b.name: i for i, b in enumerate(app.cfg.site.board_list())}
+    return min(
+        queue,
+        key=lambda t: (written.get(t.category, 0), order.get(t.category, len(order)), queue.index(t)),
+    )
+
+
 def write_next(app: App, count: int | None = None) -> list[Draft]:
     count = count or app.cfg.content.posts_per_run
     written: list[Draft] = []
@@ -188,7 +231,7 @@ def write_next(app: App, count: int | None = None) -> list[Draft]:
         if not queue:
             app.say("대기 중인 글감이 없습니다. 먼저 `autoblog plan` 을 실행하세요.")
             break
-        topic = queue[0]
+        topic = next_topic(app, queue)
         try:
             draft = write_topic(app, topic)
         except BudgetExceeded:
@@ -278,7 +321,11 @@ def run_daily(app: App) -> None:
 
     순서: 승인된 글 발행 → 글감이 모자라면 기획 → 새 초안 작성 → (auto_publish 면) 바로 발행
     """
-    publish_approved(app)
+    try:
+        publish_approved(app)
+    except PublishError as e:
+        # 발행 설정이 아직 안 됐어도 초안 작성은 계속한다 (승인된 글은 다음 실행 때 다시 시도)
+        app.say(f"발행 건너뜀: {e}")
 
     queued = [t for t in app.topics.load() if t.status == "queued"]
     if len(queued) < app.cfg.content.min_queue:
@@ -286,4 +333,13 @@ def run_daily(app: App) -> None:
 
     written = write_next(app)
     if app.cfg.publish.auto_publish and any(d.status == "approved" for d in written):
-        publish_approved(app)
+        try:
+            publish_approved(app)
+        except PublishError as e:
+            app.say(f"발행 건너뜀: {e}")
+
+
+def check_connection(app: App) -> None:
+    """발행처 연결만 확인한다. 글은 올리지 않는다."""
+    publisher: Publisher = app.publisher_factory()
+    app.say(f"[{publisher.name}] {publisher.check()}")
