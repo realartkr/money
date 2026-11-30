@@ -6,7 +6,7 @@
 
 site:
   name: "생활 정보 노트"                                  # ← 바꾸세요: 블로그 이름
-  url: ""                                                # 내 블로그 주소 (블로거면 https://○○.blogspot.com)
+  url: "https://realartstock.blogspot.com"               # 내 블로그 주소
   niche: "생활에 바로 쓰는 실용 정보: 절약, IT, 정부지원·세금, 취미"
   audience: "살림과 돈 관리를 스스로 챙기는 20~40대"
   tone: "친근하지만 과장 없이, 근거와 숫자로 설명하는 말투"
@@ -66,7 +66,7 @@ publish:
   # 블로거/워드프레스 status를 draft로 두고 true로 켜면 "블로그 임시글함에서 검토"하는 방식이 됩니다.
   auto_publish: false
   blogger:
-    blog_url: "https://○○.blogspot.com"   # ← 블로그를 만든 뒤 주소로 바꾸세요
+    blog_url: "https://realartstock.blogspot.com"
     status: publish                        # publish(바로 공개) | draft(임시글로 올리기)
   wordpress:
     url: "https://example.com"   # ← 워드프레스 쓸 때 바꾸세요
