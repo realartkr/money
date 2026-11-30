@@ -386,7 +386,10 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
     out_dir = app.cfg.root / "pages"
     out_dir.mkdir(parents=True, exist_ok=True)
     built = build_pages(year)
-    _add_page_nav(built, app.cfg.site.url or app.cfg.publish.blogger.blog_url)
+    site = app.cfg.site.url or app.cfg.publish.blogger.blog_url
+    _add_page_nav(built, site)
+    if site:
+        built.append(_resources_page(built, site, app.cfg))
     if only:
         unknown = set(only) - {p.slug for p in built}
         if unknown:
@@ -439,3 +442,31 @@ def _add_page_nav(pages: list, site_url: str) -> None:
         nav = f'<h2>다른 계산기</h2><ul class="abc-othercalc">{links}</ul>'
         if page.html.endswith("</div>"):
             page.html = page.html[: -len("</div>")] + nav + "</div>"
+
+
+def _resources_page(pages: list, site_url: str, cfg: Config):
+    """자료실: 계산기·표를 한곳에 모은 페이지. 아래에 게시판(라벨) 바로가기도 붙인다."""
+    import html as _html
+    from urllib.parse import quote
+
+    from .calc.pages import CSS, Page, _compact, _one_line_css
+
+    base = site_url.rstrip("/")
+    cards = "".join(
+        f'<div class="abc-card"><a href="{base}/p/{pg.slug}.html"><b>{_html.escape(pg.title)}</b></a>'
+        f'<p class="abc-sub" style="margin:.4em 0 0">{_html.escape(pg.description)}</p></div>'
+        for pg in pages
+    )
+    boards = "".join(
+        f'<li><a href="{base}/search/label/{quote(b.name)}">{_html.escape(b.name)}</a> '
+        f'<span class="abc-sub">{_html.escape(b.description)}</span></li>'
+        for b in cfg.site.board_list()
+    )
+    body = (
+        f'<div class="abc"><style>{_one_line_css(CSS)}</style>'
+        "<p>연봉·세금 계산기와 표를 모았습니다. 모두 현행 법령 원문의 숫자로 계산하고, "
+        "입력한 금액은 브라우저 안에서만 계산되어 저장되지 않습니다.</p>"
+        f"{cards}<h2>게시판</h2><ul>{boards}</ul></div>"
+    )
+    return Page(slug="resources", title="자료실", html=_compact(body),
+                description="연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음")
