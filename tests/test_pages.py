@@ -1,0 +1,89 @@
+import json
+
+import httpx2
+
+from autoblog import pipeline
+from autoblog.calc.pages import build_pages, man
+from autoblog.config import BloggerConfig
+from autoblog.publishers.blogger import BloggerPublisher
+
+from conftest import FakeLLM, long_body
+
+
+class FakePagePublisher:
+    name = "blogger"
+
+    def __init__(self):
+        self.calls = []
+
+    def upsert_page(self, title, content_html, page_id=None):
+        self.calls.append((title, page_id))
+        n = page_id or str(100 + len(self.calls))
+        return {"url": f"https://my.blogspot.com/p/{n}.html", "remote_id": n}
+
+
+def test_man_format():
+    assert [man(x) for x in (10_000_000, 35_000_000, 100_000_000, 125_000_000)] == [
+        "1,000만 원", "3,500만 원", "1억 원", "1억 2,500만 원"]
+
+
+def test_pages_contain_calculator_and_full_table():
+    pages = {p.slug: p for p in build_pages(2026)}
+    assert set(pages) == {"salary-calculator", "salary-table-2026"}
+    table = pages["salary-table-2026"].html
+    assert table.count("<tr") == 1 + 191  # 머리줄 + 1,000만~2억(100만 단위)
+    assert "2억 원" in table and "\n" not in table
+    calc = pages["salary-calculator"].html
+    assert "window.__ABC_SALARY_R__" in calc and "AutoblogSalary" in calc and "\n" not in calc
+
+
+def test_publish_pages_updates_same_page_next_time(make_app, project):
+    app = make_app()
+    pub = FakePagePublisher()
+    app.publisher_factory = lambda: pub
+    pipeline.publish_pages(app)
+    pipeline.publish_pages(app)
+    first, second = pub.calls[:2], pub.calls[2:]
+    assert all(pid is None for _, pid in first)
+    assert [pid for _, pid in second] == ["101", "102"], "두 번째부터는 같은 페이지를 고쳐야 한다"
+    saved = json.loads((project / "data" / "pages.json").read_text(encoding="utf-8"))
+    assert saved["salary-calculator"]["url"] == "https://my.blogspot.com/p/101.html"
+    assert (project / "pages" / "salary-table-2026.html").exists()
+
+
+def test_articles_may_link_to_own_calculator(make_app):
+    url = "https://my.blogspot.com/p/101.html"
+    llm = FakeLLM({"body_markdown": long_body(f"\n\n[연봉 실수령액 계산기]({url})")})
+    app = make_app(llm)
+    app.pages.save({"salary-calculator": {"title": "연봉 실수령액 계산기", "url": url, "description": "d"}})
+    pipeline.plan_topics(app, 2)
+    (d,) = pipeline.write_next(app, 1)
+    assert not any(url in c for c in d.meta["checks"]), "내 블로그 계산기 링크는 허용돼야 한다"
+    write_prompt = llm.calls[-1]["prompt"]
+    assert url in write_prompt
+
+
+def test_blogger_upsert_page_put_when_existing():
+    seen = []
+
+    def handler(req):
+        seen.append((req.method, req.url.path))
+        if "oauth2" in str(req.url):
+            return httpx2.Response(200, json={"access_token": "AT"})
+        if req.url.path.endswith("/byurl"):
+            return httpx2.Response(200, json={"id": "7"})
+        return httpx2.Response(200, json={"id": "55", "url": "https://my.blogspot.com/p/x.html"})
+
+    pub = BloggerPublisher(BloggerConfig(blog_url="https://my.blogspot.com"), "a", "b", "c",
+                           transport=httpx2.MockTransport(handler))
+    assert pub.upsert_page("t", "<p>x</p>")["remote_id"] == "55"
+    pub.upsert_page("t", "<p>y</p>", page_id="55")
+    assert ("POST", "/blogger/v3/blogs/7/pages") in seen
+    assert ("PUT", "/blogger/v3/blogs/7/pages/55") in seen
+
+
+def test_yearly_reminder(make_app, monkeypatch):
+    app = make_app()
+    monkeypatch.setattr(pipeline, "available_years", lambda: [2025])
+    pipeline.remind_yearly_rates(app)
+    assert any("기준 파일이 아직 없습니다" in line for line in app.log)

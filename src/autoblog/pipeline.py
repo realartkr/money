@@ -7,6 +7,9 @@ import re
 from dataclasses import dataclass, field
 
 from . import prompts
+from .calc.pages import build_pages
+from .calc.rates import available_years
+from .calc.registry import PageRegistry
 from .config import AffiliateLink, Category, Config
 from .llm import LLM, LLMError
 from .publishers import Publisher, PublishError
@@ -25,6 +28,7 @@ class App:
     def __post_init__(self):
         self.topics = TopicStore(self.cfg.data_dir / "topics.json")
         self.drafts = DraftStore(self.cfg.drafts_dir)
+        self.pages = PageRegistry(self.cfg.data_dir / "pages.json")
 
     def say(self, msg: str) -> None:
         self.log.append(msg)
@@ -144,6 +148,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
         research_text, sources, cost = research.text, research.sources, cost + research.usd
 
     links = _relevant_links(cfg.affiliate.links, topic)
+    own_pages = app.pages.published()
     app.say(f"[{topic.id}] 본문 작성 중...")
     result = app.llm.generate(
         system=prompts.site_system(cfg),
@@ -158,6 +163,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
             research=research_text,
             sources=sources,
             links=links,
+            own_pages=own_pages,
             today=today,
         ),
         schema=prompts.ARTICLE_SCHEMA,
@@ -174,7 +180,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
         body=body,
         fact_check=art["fact_check"],
         min_chars=cfg.content.min_chars,
-        allowed_urls={s["url"] for s in sources} | {l.url for l in cfg.affiliate.links},
+        allowed_urls={s["url"] for s in sources} | {l.url for l in cfg.affiliate.links} | {p["url"] for p in own_pages},
         allowed_prefixes=[cfg.site.url, cfg.publish.wordpress.url if cfg.publish.target == "wordpress" else ""],
         other_titles=other_titles,
     )
@@ -321,6 +327,7 @@ def run_daily(app: App) -> None:
 
     순서: 승인된 글 발행 → 글감이 모자라면 기획 → 새 초안 작성 → (auto_publish 면) 바로 발행
     """
+    remind_yearly_rates(app)
     try:
         publish_approved(app)
     except PublishError as e:
@@ -343,3 +350,53 @@ def check_connection(app: App) -> None:
     """발행처 연결만 확인한다. 글은 올리지 않는다."""
     publisher: Publisher = app.publisher_factory()
     app.say(f"[{publisher.name}] {publisher.check()}")
+
+
+# ───────────────────────── 6. 계산기·표 고정 페이지 ─────────────────────────
+
+
+def remind_yearly_rates(app: App) -> None:
+    year = now_kst().year
+    if year not in available_years():
+        app.say(
+            f"[알림] {year}년 4대보험·간이세액표 기준 파일이 아직 없습니다. 새 기준이 발표되면 "
+            f"src/autoblog/calc/data/{year}.yaml 을 추가하고 `autoblog pages publish` 로 {year}년 연봉표를 올리세요."
+        )
+
+
+def publish_pages(app: App, *, upload: bool = True, year: int | None = None) -> list[dict]:
+    """계산기·연봉표 페이지를 만들어 pages/ 에 저장하고, upload 면 블로그 고정 페이지로 올린다."""
+    out_dir = app.cfg.root / "pages"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    built = build_pages(year)
+    for page in built:
+        (out_dir / f"{page.slug}.html").write_text(page.html + "\n", encoding="utf-8")
+        app.say(f"페이지 생성: pages/{page.slug}.html  ({page.title})")
+    if not upload:
+        return []
+
+    publisher: Publisher = app.publisher_factory()
+    registry = app.pages.load()
+    done = []
+    for page in built:
+        old = registry.get(page.slug, {})
+        try:
+            out = publisher.upsert_page(page.title, page.html, old.get("remote_id"))
+        except PublishError as e:
+            app.say(f"페이지 발행 실패 ({page.title}): {e}")
+            continue
+        entry = {
+            "title": page.title,
+            "description": page.description,
+            "url": out.get("url") or old.get("url", ""),
+            "remote_id": out.get("remote_id") or old.get("remote_id"),
+            "updated_at": now_kst().isoformat(),
+        }
+        registry[page.slug] = entry
+        done.append(entry)
+        if entry["url"]:
+            app.say(f"페이지 발행 완료: {page.title} → {entry['url']}")
+    app.pages.save(registry)
+    if publisher.name == "html":
+        app.say("HTML 모드: pages/ 폴더의 파일을 블로그 편집기의 HTML 모드에 붙여넣으세요.")
+    return done

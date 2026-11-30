@@ -9,6 +9,8 @@
     autoblog run               하루치 자동 실행 (발행 → 기획 → 작성)
     autoblog usage             이번 달 API 사용액
     autoblog check             발행처 연결 확인 (글은 올리지 않음)
+    autoblog pages build       계산기·연봉표 페이지 HTML 만들기 (pages/ 폴더)
+    autoblog pages publish     계산기·연봉표를 블로그 고정 페이지로 올리기
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import sys
 from pathlib import Path
 
 from . import pipeline
+from .calc.rates import RatesError
 from .config import ConfigError, load_config, load_dotenv
 from .llm import ClaudeLLM, LLMError
 from .publishers import PublishError
@@ -108,6 +111,9 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("run", help="하루치 자동 실행")
     sub.add_parser("usage", help="API 사용액 보기")
     sub.add_parser("check", help="발행처 연결 확인")
+    p = sub.add_parser("pages", help="계산기·연봉표 페이지 만들기/올리기")
+    p.add_argument("action", choices=["build", "publish"], help="build: 파일만 만들기, publish: 블로그에 올리기")
+    p.add_argument("--year", type=int, help="기준 연도 (기본: 가장 최신)")
 
     args = parser.parse_args(argv)
     try:
@@ -132,10 +138,12 @@ def main(argv: list[str] | None = None) -> int:
             cmd_usage(app)
         elif args.cmd == "check":
             pipeline.check_connection(app)
+        elif args.cmd == "pages":
+            pipeline.publish_pages(app, upload=args.action == "publish", year=args.year)
     except BudgetExceeded as e:
         print(f"예산 초과로 멈춤: {e}", file=sys.stderr)
         return 2
-    except (ConfigError, LLMError, PublishError, KeyError, ValueError) as e:
+    except (ConfigError, LLMError, PublishError, RatesError, KeyError, ValueError) as e:
         print(f"오류: {e}", file=sys.stderr)
         return 1
     return 0

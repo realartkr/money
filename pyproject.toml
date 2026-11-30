@@ -18,6 +18,8 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# 간이세액표 PDF 를 JSON 으로 바꿀 때만 필요 (tools/parse_withholding_pdf.py)
+tools = ["pdfplumber>=0.11"]
 
 [project.scripts]
 autoblog = "autoblog.cli:main"
@@ -26,7 +28,7 @@ autoblog = "autoblog.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-autoblog = ["config.example.yaml"]
+autoblog = ["calc/data/*.yaml", "calc/data/*.json", "calc/assets/*.js"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

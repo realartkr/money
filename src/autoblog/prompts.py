@@ -159,7 +159,9 @@ def write_prompt(
     sources: list[dict[str, str]],
     links: list[AffiliateLink],
     today: str,
+    own_pages: list[dict] | None = None,
 ) -> str:
+    pages_block = "\n".join(f"- {p['title']}: {p['url']} ({p.get('description', '')})" for p in (own_pages or [])) or "(없음)"
     source_lines = "\n".join(f"- {s['title'] or '(제목 없음)'}: {s['url']}" for s in sources) or "(없음)"
     research = research.strip() or (
         "(자료조사 없음: 널리 알려진 일반 상식만 쓰고, 구체적인 수치·가격·날짜는 fact_check 에 올리세요)"
@@ -185,6 +187,9 @@ def write_prompt(
 [쓸 수 있는 제휴 링크] (글 내용과 정말 관련 있을 때만 최대 3개, 억지로 넣지 마세요)
 {_links_block(links)}
 
+[이 블로그의 계산기·표] (글 주제와 직접 관련 있으면 본문에 1개까지 "직접 계산해 보기" 식으로 링크하세요)
+{pages_block}
+
 [작성 원칙]
 1. 첫 문단에서 검색한 사람이 원하는 답을 바로 요약해 주세요.
 2. 구체적인 수치·가격·날짜·규정은 자료조사 메모에 있는 것만 쓰고, 메모에 없는 숫자는 만들지 마세요.
@@ -195,6 +200,7 @@ def write_prompt(
 5. 구성: 요약 답 → ## 소제목 4~7개 → (필요하면 표나 체크리스트) → ## 자주 묻는 질문 → ## 마무리
 6. 링크는 아래 URL만 쓸 수 있습니다. 그 밖의 URL은 절대 만들지 마세요.
    - [자료조사 출처]의 URL (근거를 밝힐 때)
-   - [쓸 수 있는 제휴 링크]의 URL{site_link}
+   - [쓸 수 있는 제휴 링크]의 URL
+   - [이 블로그의 계산기·표]의 URL{site_link}
 7. 분량은 공백 제외 {cfg.content.min_chars}자 이상. 같은 말을 반복해 분량을 채우지 마세요.
 8. 본문에 글 제목(H1)과 광고 고지문은 넣지 마세요. 고지문은 프로그램이 자동으로 붙입니다.{careful}"""

@@ -19,7 +19,7 @@ on:
         description: "실행할 명령"
         type: choice
         default: run
-        options: [run, plan, write, publish, check]
+        options: [run, plan, write, publish, check, pages]
 
 permissions:
   contents: write
@@ -52,14 +52,16 @@ jobs:
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
           WP_USERNAME: ${{ secrets.WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
-        run: autoblog ${{ inputs.command || 'run' }}
+        run: |
+          cmd="${{ inputs.command || 'run' }}"
+          if [ "$cmd" = "pages" ]; then autoblog pages publish; else autoblog "$cmd"; fi
 
       - name: 결과를 저장소에 저장
         if: always() # 중간에 실패해도 사용액 기록과 이미 쓴 초안은 남긴다
         run: |
           git config user.name "autoblog-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for dir in data drafts exports; do
+          for dir in data drafts exports pages; do
             if [ -d "$dir" ]; then git add "$dir"; fi
           done
           if git diff --cached --quiet; then

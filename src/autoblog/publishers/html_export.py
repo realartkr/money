@@ -28,5 +28,9 @@ class HtmlExportPublisher:
         path.write_text(page, encoding="utf-8")
         return {"url": str(path), "remote_id": None}
 
+    def upsert_page(self, title: str, content_html: str, page_id: str | None = None) -> dict:
+        # 붙여넣기용 파일만 만든다 (네이버는 스크립트를 지워서 계산기는 동작하지 않고, 표는 그대로 보입니다)
+        return {"url": "", "remote_id": None}
+
     def check(self) -> str:
         return f"HTML 내보내기: {self.out_dir} 폴더에 저장합니다 (연결 필요 없음)"
