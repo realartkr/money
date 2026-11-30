@@ -1,0 +1,55 @@
+# 다음(Daum) 실시간 트렌드·뉴스를 매시간 기록합니다 (오전 10시 이슈 브리핑용).
+# 기록은 별도 브랜치 'trends' 의 날짜별 파일에 쌓이고, 14일 지난 파일은 지웁니다.
+# 다음 데이터가 제한 운영되는 01~06시(한국)는 건너뜁니다.
+
+name: trends
+
+on:
+  schedule:
+    - cron: "7 0-14,22-23 * * *" # 한국시간 07~23시 매시 7분
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: trends
+  cancel-in-progress: false
+
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: main
+
+      - name: 기록 브랜치 준비
+        env:
+          REPO_URL: https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git
+        run: |
+          if ! git clone -q --depth 1 --branch trends "$REPO_URL" store 2>/dev/null; then
+            mkdir store && cd store && git init -q -b trends && git remote add origin "$REPO_URL"
+          fi
+
+      - name: 수집
+        run: |
+          python3 main/tools/daum_trends.py snapshot "store/$(TZ=Asia/Seoul date +%Y-%m-%d).jsonl"
+          python3 - <<'PY'
+          import glob, os, datetime
+          cutoff = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
+          for p in glob.glob("store/*.jsonl"):
+              if os.path.basename(p)[:10] < cutoff:
+                  os.remove(p)
+          PY
+
+      - name: 저장
+        run: |
+          cd store
+          git config user.name "autoblog-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -q -m "trends $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+          git push -q origin trends || { git pull -q --rebase origin trends && git push -q origin trends; }
