@@ -15,6 +15,8 @@ from pathlib import Path
 
 from .rates import available_years, load_rates
 from .salary import compute
+from .yearend import compute as yearend_compute
+from .yearend import load_yearend
 
 ASSETS = Path(__file__).parent / "assets"
 
@@ -103,6 +105,8 @@ CSS = """
 .abc #abc-table tr.abc-mark td{background:#fff8e6}
 .abc #abc-table tr.abc-hit td{background:#d8f3df}
 .abc .abc-jump a{cursor:pointer}
+.abc table.abc-kv td{white-space:normal;position:static}
+.abc table.abc-kv td:last-child{white-space:nowrap;text-align:right;width:1%}
 """
 
 
@@ -365,7 +369,7 @@ def salary_calculator_page(year: int) -> Page:
 <div class="abc-sub">월 실수령액</div>
 <div class="abc-big" id="abc-net">-</div>
 <div class="abc-sub" id="abc-net-annual"></div>
-<div class="abc-tablewrap" style="margin-top:12px"><table><tbody id="abc-breakdown"></tbody></table></div>
+<div class="abc-tablewrap" style="margin-top:12px"><table class="abc-kv"><tbody id="abc-breakdown"></tbody></table></div>
 <p class="abc-sub" id="abc-period"></p>
 </div>
 <noscript><p>이 계산기는 자바스크립트가 필요합니다. 연봉별 금액은 연봉 실수령액 표를 참고하세요.</p></noscript>
@@ -387,6 +391,230 @@ def salary_calculator_page(year: int) -> Page:
     )
 
 
+# ───────────────────────── 연말정산 계산기 ─────────────────────────
+
+
+def yearend_estimates(R: dict, annual: int, nontax_monthly: int, family: int, children_8_20: int) -> dict:
+    """연봉으로 1년간 원천징수된 소득세·4대보험을 추정 (상반기·하반기 국민연금 상한 반영)."""
+    year = R["year"]
+    h1 = compute(R, annual_salary=annual, nontaxable_monthly=nontax_monthly, family=family, children=children_8_20, on_date=f"{year}-03-01")
+    h2 = compute(R, annual_salary=annual, nontaxable_monthly=nontax_monthly, family=family, children=children_8_20, on_date=f"{year}-09-01")
+    return {
+        "salary_total": max(0, annual - nontax_monthly * 12),
+        "pension_paid": 6 * (h1["pension"] + h2["pension"]),
+        "insurance_paid": 6 * (h1["health"] + h1["ltc"] + h1["employment"] + h2["health"] + h2["ltc"] + h2["employment"]),
+        "withheld_tax": 6 * (h1["income_tax"] + h2["income_tax"]),
+    }
+
+
+YEAREND_FIELDS_UI = [
+    # (섹션, [(id, 라벨, 도움말, 종류)])  종류: money / count / check / select
+    ("기본 정보", True, [
+        ("annual", "연봉 (원)", "세전 연봉", "money"),
+        ("nontax", "월 비과세액 (원)", "식대 등. 모르면 20만 원", "money"),
+        ("withheld_tax", "기납부 소득세 (연간)", "원천징수영수증 '기납부세액'의 소득세. 비우면 자동 추정", "money"),
+        ("pension_paid", "국민연금 (연간 본인부담)", "비우면 자동 추정", "money"),
+        ("insurance_paid", "건강·장기요양·고용보험 (연간)", "비우면 자동 추정", "money"),
+    ]),
+    ("부양가족", True, [
+        ("spouse", "배우자 공제 (연 소득 100만 원 이하)", "", "check"),
+        ("children_basic", "20세 이하 자녀 수", "기본공제 대상 자녀", "count"),
+        ("children_credit", "자녀세액공제 대상 자녀 수", "", "count"),
+        ("birth_order", "올해 태어나거나 입양한 아이", "", "birth"),
+        ("parents", "60세 이상 부모님 수", "연 소득 100만 원 이하, 생계를 같이하는 분", "count"),
+        ("elderly70", "그중 70세 이상", "경로우대 추가공제", "count"),
+        ("disabled", "장애인 수", "본인·가족 중", "count"),
+        ("single_parent", "한부모 (배우자 없이 자녀 부양)", "", "check"),
+        ("woman", "부녀자 공제 대상 여성", "근로소득금액 3천만 원 이하", "check"),
+    ]),
+    ("카드·현금영수증 사용액 (연간)", False, [
+        ("card_credit", "신용카드", "", "money"),
+        ("card_debit", "체크카드·현금영수증", "", "money"),
+        ("card_market", "전통시장", "", "money"),
+        ("card_transit", "대중교통", "", "money"),
+        ("card_culture", "도서·공연·영화·박물관·체육시설", "총급여 7천만 원 이하만 30%", "money"),
+    ]),
+    ("보험료·의료비·교육비 (연간)", False, [
+        ("ins_general", "보장성 보험료", "100만 원 한도 12%", "money"),
+        ("ins_disabled", "장애인전용 보험료", "100만 원 한도 15%", "money"),
+        ("med_special", "의료비: 본인·65세 이상·6세 이하·장애인", "한도 없음", "money"),
+        ("med_general", "의료비: 그 외 가족", "700만 원 한도", "money"),
+        ("med_infertility", "난임시술비", "30%", "money"),
+        ("edu_self", "교육비: 본인 (대학원 포함)", "", "money"),
+        ("edu_child", "교육비: 취학 전·초중고 자녀", "1명당 300만 원 한도", "money"),
+        ("edu_child_n", "취학 전·초중고 자녀 수", "", "count"),
+        ("edu_college", "교육비: 대학생 자녀", "1명당 900만 원 한도", "money"),
+        ("edu_college_n", "대학생 자녀 수", "", "count"),
+    ]),
+    ("월세·연금저축·기부금 (연간)", False, [
+        ("rent", "월세 (연간 합계)", "무주택 세대주, 총급여 8천만 원 이하", "money"),
+        ("pension_savings", "연금저축 납입액", "600만 원 한도", "money"),
+        ("irp", "IRP(퇴직연금) 납입액", "연금저축과 합산 900만 원 한도", "money"),
+        ("housing_savings", "주택청약종합저축 납입액", "무주택 세대주·배우자, 총급여 7천만 원 이하", "money"),
+        ("donation", "기부금 (종교단체 외 일반기부금)", "", "money"),
+        ("hometown", "고향사랑기부금", "", "money"),
+    ]),
+]
+
+
+def yearend_calculator_page(year: int) -> Page:
+    R = load_rates(year)
+    Y = load_yearend(year)
+    salary_js = _one_line_js((ASSETS / "salary.js").read_text(encoding="utf-8"))
+    yearend_js = _one_line_js((ASSETS / "yearend.js").read_text(encoding="utf-8"))
+    r_data = json.dumps({k: R[k] for k in (
+        "year", "rows", "top", "high", "child", "pension", "health_ppm", "ltc_ppm", "employment_ppm", "nontaxable_default"
+    )}, ensure_ascii=False, separators=(",", ":"))
+    y_data = json.dumps({k: v for k, v in Y.items() if k != "sources"}, ensure_ascii=False, separators=(",", ":"))
+
+    # 예시: 연봉 5,000만 원, 본인 1명, 신용카드 1,500만 원
+    ex_in = yearend_estimates(R, 50_000_000, R["nontaxable_default"], 1, 0)
+    ex_in.update(card_credit=15_000_000)
+    ex = yearend_compute(Y, ex_in)
+    ex_word = f"약 {won(-ex['balance'])}원 환급" if ex["balance"] < 0 else f"약 {won(ex['balance'])}원 추가 납부"
+
+    sections = []
+    for title, opened, fields in YEAREND_FIELDS_UI:
+        items = []
+        for fid, label, help_text, kind in fields:
+            hint = f'<div class="abc-hint">{html.escape(help_text)}</div>' if help_text else '<div class="abc-hint"></div>'
+            if kind == "check":
+                items.append(f'<div><label><input type="checkbox" id="ye-{fid}" style="width:auto;margin-right:6px">{html.escape(label)}</label>{hint}</div>')
+            elif kind == "count":
+                opts = "".join(f'<option value="{n}">{n}명</option>' for n in range(0, 7))
+                items.append(f'<div><label for="ye-{fid}">{html.escape(label)}</label><select id="ye-{fid}">{opts}</select>{hint}</div>')
+            elif kind == "birth":
+                opts = '<option value="0">없음</option><option value="1">첫째</option><option value="2">둘째</option><option value="3">셋째 이상</option>'
+                items.append(f'<div><label for="ye-{fid}">{html.escape(label)}</label><select id="ye-{fid}">{opts}</select>{hint}</div>')
+            else:
+                value = {"annual": "50000000", "nontax": str(R["nontaxable_default"])}.get(fid, "")
+                ph = "자동" if fid in ("withheld_tax", "pension_paid", "insurance_paid") else "0"
+                items.append(
+                    f'<div><label for="ye-{fid}">{html.escape(label)}</label>'
+                    f'<input id="ye-{fid}" inputmode="numeric" value="{value}" placeholder="{ph}">{hint}</div>'
+                )
+        open_attr = " open" if opened else ""
+        sections.append(
+            f'<details class="abc-card"{open_attr}><summary><b>{html.escape(title)}</b></summary>'
+            f'<div class="abc-grid" style="margin-top:12px">{"".join(items)}</div></details>'
+        )
+
+    ui_js = _one_line_js(YEAREND_UI_JS)
+    child_note = html.escape(Y["child_credit"]["eligible_note"])
+    body = f"""<div class="abc"><style>{_one_line_css(CSS)}.abc details summary{{cursor:pointer;font-size:1.05em}}.abc .abc-bad{{color:#c2410c}}</style>
+<p>{year}년 귀속 근로소득 연말정산(2027년 1~2월)에서 <b>얼마를 돌려받을지, 더 낼지</b> 미리 계산합니다.
+연봉과 부양가족만 넣어도 1년간 떼인 세금을 추정해 바로 결과를 보여 주고, 카드·의료비·월세 등을 넣을수록 정확해집니다.
+(예: 연봉 5,000만 원, 신용카드 1,500만 원 사용, 다른 공제 없음 → {ex_word})</p>
+<div class="abc-note"><b>{year}년 귀속에서 바뀐 점</b>: 자녀세액공제 대상 나이가 <b>8세 이상에서 9세 이상</b>으로 바뀌었고, 2017년생은 대상에서 빠집니다({child_note}).
+자녀가 있으면 신용카드 소득공제 한도가 늘어납니다(총급여 7천만 원 이하: 1명 350만 원, 2명 이상 400만 원).</div>
+{''.join(sections)}
+<div class="abc-card" aria-live="polite">
+<div class="abc-sub" id="ye-label">예상 결과</div>
+<div class="abc-big" id="ye-result">-</div>
+<div class="abc-sub" id="ye-sub"></div>
+<div class="abc-tablewrap" style="margin-top:12px"><table class="abc-kv"><tbody id="ye-breakdown"></tbody></table></div>
+<p class="abc-sub" id="ye-tip"></p>
+</div>
+<noscript><p>이 계산기는 자바스크립트가 필요합니다.</p></noscript>
+<h2>이 계산기가 반영하지 않는 것</h2>
+<ul>
+<li>근로소득 외 다른 소득, 중소기업 취업자 소득세 감면, 주택임차차입금·장기주택저당차입금 이자 공제, 이월된 기부금</li>
+<li>기부금은 종교단체 외 일반기부금 기준입니다. 정치자금 기부금은 따로 계산됩니다.</li>
+<li>회사가 원천징수 비율을 80%·120%로 정했거나 중간에 이직했다면 '기납부 소득세'에 원천징수영수증 금액을 넣어야 정확합니다.</li>
+</ul>
+{_yearend_sources_html(Y)}
+<p class="abc-sub">기준 확인일: {Y['checked_at']} · 참고용 계산 결과이며, 실제 세액은 홈택스 연말정산 간소화 자료와 회사 정산 결과를 따릅니다.</p>
+<script>window.__ABC_SALARY_R__={r_data};window.__ABC_YEAREND_Y__={y_data};</script>
+<script>{salary_js}</script>
+<script>{yearend_js}</script>
+<script>{ui_js}</script>
+</div>"""
+    return Page(
+        slug=f"yearend-calculator-{year}",
+        title=f"{year}년 귀속 연말정산 계산기 (환급액 미리 보기)",
+        html=_compact(body),
+        description=f"{year}년 귀속 연말정산 환급액·추가 납부액 미리 계산 (자녀세액공제 9세 기준 등 최신 세법 반영)",
+    )
+
+
+def _yearend_sources_html(Y: dict) -> str:
+    items = "".join(
+        f'<li><a href="{html.escape(s["url"])}" target="_blank" rel="noopener">{html.escape(s["name"])}</a></li>'
+        for s in Y.get("sources", [])
+    )
+    return f"<h2>계산 근거 (공식 출처)</h2><ul class=\"abc-sub\">{items}</ul>"
+
+
+YEAREND_UI_JS = """
+(function(){
+  var R = window.__ABC_SALARY_R__, Y = window.__ABC_YEAREND_Y__, S = window.AutoblogSalary, E = window.AutoblogYearend;
+  function $(id){ return document.getElementById("ye-" + id); }
+  function num(id){ var el = $(id); return el ? Math.max(0, Math.floor(Number(String(el.value).replace(/[^0-9]/g, "")) || 0)) : 0; }
+  function raw(id){ var el = $(id); return el ? String(el.value).replace(/[^0-9]/g, "") : ""; }
+  function chk(id){ var el = $(id); return el && el.checked ? 1 : 0; }
+  function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+  function estimate(annual, nontax, family, kids){
+    var a = { annualSalary: annual, nontaxableMonthly: nontax, family: family, children: kids };
+    a.onDate = R.year + "-03-01"; var h1 = S.compute(R, a);
+    a.onDate = R.year + "-09-01"; var h2 = S.compute(R, a);
+    return {
+      salary_total: Math.max(0, annual - nontax * 12),
+      pension_paid: 6 * (h1.pension + h2.pension),
+      insurance_paid: 6 * (h1.health + h1.ltc + h1.employment + h2.health + h2.ltc + h2.employment),
+      withheld_tax: 6 * (h1.income_tax + h2.income_tax)
+    };
+  }
+  function run(){
+    var annual = num("annual"), nontax = num("nontax");
+    var family = 1 + chk("spouse") + num("children_basic") + num("parents");
+    var est = estimate(annual, nontax, family, num("children_credit"));
+    var inp = { salary_total: est.salary_total };
+    var autoKeys = ["withheld_tax", "pension_paid", "insurance_paid"];
+    for (var a = 0; a < autoKeys.length; a++) {
+      var k = autoKeys[a], typed = raw(k);
+      inp[k] = typed === "" ? est[k] : Number(typed);
+      $(k).placeholder = "자동: " + fmt(est[k]);
+    }
+    for (var f = 0; f < E.FIELDS.length; f++) {
+      var key = E.FIELDS[f];
+      if (inp[key] !== undefined) continue;
+      var el = $(key);
+      inp[key] = !el ? 0 : (el.type === "checkbox" ? (el.checked ? 1 : 0) : num(key));
+    }
+    var r = E.compute(Y, inp);
+    var refund = r.balance < 0;
+    $("label").textContent = refund ? "예상 환급액 (소득세 + 지방소득세)" : (r.balance > 0 ? "추가로 낼 세금 (소득세 + 지방소득세)" : "예상 결과");
+    $("result").textContent = fmt(Math.abs(r.balance)) + "원";
+    $("result").className = "abc-big" + (r.balance > 0 ? " abc-bad" : "");
+    $("sub").textContent = "결정세액 " + fmt(r.determined + r.local) + "원 − 이미 낸 세금 " + fmt(r.withheld + r.withheld_local) + "원";
+    var rows = [
+      ["총급여", r.salary_total], ["근로소득공제", -r.earned_income_deduction], ["근로소득금액", r.earned_income],
+      ["인적공제", -r.personal], ["국민연금 공제", -r.pension_paid], ["건강·고용보험 공제", -r.insurance_paid],
+      ["주택청약 공제", -r.housing_savings], ["신용카드 등 공제", -r.card], ["과세표준", r.taxable],
+      ["산출세액", r.calc_tax], ["근로소득세액공제", -r.earned_income_credit], ["자녀세액공제", -r.child_credit],
+      ["연금계좌세액공제", -r.pension_account],
+      [r.used_standard ? "표준세액공제" : "특별세액공제(보험·의료·교육·기부·월세)", -r.special_credit],
+      ["고향사랑기부금", -r.hometown_credit], ["결정세액(소득세)", r.determined], ["지방소득세", r.local],
+      ["기납부 소득세", r.withheld], ["기납부 지방소득세", r.withheld_local]
+    ];
+    var h = "";
+    for (var i = 0; i < rows.length; i++) {
+      if (rows[i][1] === 0 && i > 2 && rows[i][0].indexOf("세액") < 0 && rows[i][0] !== "과세표준") continue;
+      var strong = rows[i][0] === "과세표준" || rows[i][0] === "결정세액(소득세)";
+      h += "<tr><td>" + (strong ? "<b>" + rows[i][0] + "</b>" : rows[i][0]) + "</td><td>" + (rows[i][1] < 0 ? "−" + fmt(-rows[i][1]) : fmt(rows[i][1])) + "원</td></tr>";
+    }
+    $("breakdown").innerHTML = h;
+    var need = Math.floor(r.salary_total / 4), spent = inp.card_credit + inp.card_debit + inp.card_culture + inp.card_market + inp.card_transit;
+    $("tip").textContent = spent > 0 && spent <= need ? "카드 사용액이 총급여의 25%(" + fmt(need) + "원)를 넘어야 신용카드 공제가 시작됩니다." :
+      (r.used_standard ? "보험료·의료비·교육비·기부금·월세 공제 합계가 13만 원보다 적어 표준세액공제 13만 원을 적용했습니다." : "");
+  }
+  var inputs = document.querySelectorAll(".abc input, .abc select");
+  for (var i = 0; i < inputs.length; i++) { inputs[i].addEventListener("input", run); inputs[i].addEventListener("change", run); }
+  run();
+})();
+"""
+
+
 def _compact(body: str) -> str:
     """HTML 태그 사이 줄바꿈을 없앤다 (블로거의 자동 <br> 변환 대비)."""
     return re.sub(r">\s*\n\s*<", "><", body).replace("\n", " ")
@@ -396,7 +624,11 @@ def build_pages(year: int | None = None) -> list[Page]:
     """계산기는 최신 연도 기준 한 페이지, 연봉표는 연도마다 한 페이지씩 (지난 연도 표도 유지)."""
     years = available_years()
     latest = year or years[-1]
-    return [salary_calculator_page(latest)] + [salary_table_page(y) for y in years if y <= latest]
+    pages = [salary_calculator_page(latest)] + [salary_table_page(y) for y in years if y <= latest]
+    yearend_dir = Path(__file__).parent / "data"
+    yearend_years = sorted(int(p.stem.split("_")[1]) for p in yearend_dir.glob("yearend_*.yaml"))
+    pages += [yearend_calculator_page(y) for y in yearend_years if y in years]
+    return pages
 
 
 def preview_document(page: Page) -> str:

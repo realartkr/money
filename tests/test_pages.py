@@ -29,7 +29,9 @@ def test_man_format():
 
 def test_pages_contain_calculator_and_full_table():
     pages = {p.slug: p for p in build_pages(2026)}
-    assert set(pages) == {"salary-calculator", "salary-table-2026"}
+    assert set(pages) == {"salary-calculator", "salary-table-2026", "yearend-calculator-2026"}
+    ye = pages["yearend-calculator-2026"].html
+    assert "AutoblogYearend" in ye and "AutoblogSalary" in ye and "9세 이상" in ye and "\n" not in ye
     table = pages["salary-table-2026"].html
     assert table.count("<tr") == 1 + 191  # 머리줄 + 1,000만~2억(100만 단위)
     assert "2억 원" in table and "\n" not in table
@@ -43,9 +45,10 @@ def test_publish_pages_updates_same_page_next_time(make_app, project):
     app.publisher_factory = lambda: pub
     pipeline.publish_pages(app)
     pipeline.publish_pages(app)
-    first, second = pub.calls[:2], pub.calls[2:]
+    n = len(pub.calls) // 2
+    first, second = pub.calls[:n], pub.calls[n:]
     assert all(pid is None for _, pid in first)
-    assert [pid for _, pid in second] == ["101", "102"], "두 번째부터는 같은 페이지를 고쳐야 한다"
+    assert [pid for _, pid in second] == [str(101 + k) for k in range(n)], "두 번째부터는 같은 페이지를 고쳐야 한다"
     saved = json.loads((project / "data" / "pages.json").read_text(encoding="utf-8"))
     assert saved["salary-calculator"]["url"] == "https://my.blogspot.com/p/101.html"
     assert (project / "pages" / "salary-table-2026.html").exists()
