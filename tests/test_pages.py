@@ -87,3 +87,16 @@ def test_yearly_reminder(make_app, monkeypatch):
     monkeypatch.setattr(pipeline, "available_years", lambda: [2025])
     pipeline.remind_yearly_rates(app)
     assert any("기준 파일이 아직 없습니다" in line for line in app.log)
+
+
+def test_table_has_search_bar_and_row_data():
+    from autoblog.calc.salary import compute
+    from autoblog.calc.rates import load_rates
+
+    page = next(p for p in build_pages(2026) if p.slug == "salary-table-2026")
+    h = page.html
+    for needle in ('id="abc-search"', 'data-mode="salary"', 'data-mode="net"', 'id="abc-q"', 'id="abc-headwrap"', "abc-js"):
+        assert needle in h, needle
+    R = load_rates(2026)
+    net = compute(R, annual_salary=50_000_000, on_date=R["pension"]["periods"][-1]["from"])["net"]
+    assert f'data-s="50000000" data-n="{net}"' in h, "검색에 쓰는 연봉·실수령액 값이 각 줄에 있어야 한다"

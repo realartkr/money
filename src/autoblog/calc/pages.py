@@ -80,6 +80,29 @@ CSS = """
 .abc .abc-jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .abc .abc-jump a{font-size:.85em;padding:4px 10px;border:1px solid var(--abc-line);border-radius:999px;text-decoration:none;color:var(--abc-accent)}
 .abc .abc-note{background:var(--abc-soft);border-radius:10px;padding:12px 14px;font-size:.92em}
+.abc .abc-search{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0 0}
+.abc .abc-seg{display:flex;gap:6px;margin-bottom:6px}
+.abc .abc-seg button{margin:0;width:auto;flex:1;padding:6px 8px;font-size:14px;background:var(--abc-soft);color:var(--abc-ink);border:1px solid var(--abc-line)}
+.abc .abc-seg button[aria-pressed=true]{background:var(--abc-accent);color:#fff;border-color:var(--abc-accent)}
+.abc .abc-searchrow{display:flex;gap:6px}
+.abc .abc-searchrow input{flex:1;min-width:0}
+.abc .abc-searchrow input{padding:8px 12px}
+.abc .abc-searchrow button{margin:0;width:auto;padding:8px 18px}
+.abc .abc-found{font-size:.88em;line-height:1.5;color:var(--abc-sub);margin:4px 0 6px;min-height:1.5em}
+.abc .abc-found b{color:var(--abc-ink)}
+.abc .abc-headwrap{display:none;overflow:hidden;border:1px solid var(--abc-line);border-bottom:0;border-radius:10px 10px 0 0}
+.abc .abc-headwrap table{table-layout:fixed}
+.abc.abc-js .abc-headwrap{display:block}
+.abc.abc-js #abc-box{border-top:0;border-radius:0 0 10px 10px}
+.abc.abc-js #abc-table thead th{line-height:0;padding-top:0;padding-bottom:0;border-bottom:0;color:transparent;height:0}
+.abc thead th{z-index:2}
+.abc thead th:first-child{z-index:3}
+.abc tr.abc-hit td{background:#d8f3df}
+.abc #abc-table td:nth-child(2),.abc .abc-headwrap th:nth-child(2){position:sticky;left:var(--abc-c1,96px);z-index:1;background:#fff;box-shadow:inset -1px 0 0 var(--abc-line)}
+.abc .abc-headwrap th:nth-child(2){background:var(--abc-soft);z-index:3}
+.abc #abc-table tr.abc-mark td{background:#fff8e6}
+.abc #abc-table tr.abc-hit td{background:#d8f3df}
+.abc .abc-jump a{cursor:pointer}
 """
 
 
@@ -115,16 +138,17 @@ def salary_table_page(year: int, *, start: int = 10_000_000, end: int = 200_000_
     on_date = R["pension"]["periods"][-1]["from"]  # 표는 그해 하반기(7월~) 기준
     nontax = R["nontaxable_default"]
     rows_html, jumps = [], []
-    for salary in range(start, end + 1, step):
+    for i, salary in enumerate(range(start, end + 1, step)):
         r = compute(R, annual_salary=salary, family=1, children=0, on_date=on_date)
         anchor = ""
         if salary % 10_000_000 == 0:
             aid = f"s{salary // 10_000_000}"
             anchor = f' id="{aid}"'
-            jumps.append(f'<a href="#{aid}">{man(salary).replace(" 원", "")}</a>')
+            jumps.append(f'<a href="#{aid}" data-i="{i}">{man(salary).replace(" 원", "")}</a>')
         mark = ' class="abc-mark"' if salary % 10_000_000 == 0 else ""
         rows_html.append(
-            f"<tr{mark}><td{anchor}><b>{man(salary)}</b></td><td class=\"abc-net\">{won(r['net'])}</td>"
+            f'<tr{mark} data-s="{salary}" data-n="{r["net"]}"><td{anchor}><b>{man(salary)}</b></td>'
+            f"<td class=\"abc-net\">{won(r['net'])}</td>"
             f"<td>{won(r['monthly'])}</td><td>{won(r['deductions'])}</td>"
             f"<td>{won(r['pension'])}</td><td>{won(r['health'])}</td><td>{won(r['ltc'])}</td>"
             f"<td>{won(r['employment'])}</td><td>{won(r['income_tax'])}</td><td>{won(r['local_tax'])}</td></tr>"
@@ -133,16 +157,23 @@ def salary_table_page(year: int, *, start: int = 10_000_000, end: int = 200_000_
     diff = (R["pension"]["periods"][-1]["max"] - first_half["max"]) * R["pension"]["ppm"] // 1_000_000
     sample = compute(R, annual_salary=50_000_000, on_date=on_date)
     title = f"{year}년 연봉 실수령액 표 ({man(start)} ~ {man(end)})"
+    search_js = _one_line_js(TABLE_SEARCH_JS)
     body = f"""<div class="abc"><style>{_one_line_css(CSS)}</style>
 <p>{year}년 4대보험 요율과 근로소득 간이세액표를 적용해 연봉 {man(start)}부터 {man(end)}까지 {man(step).replace(' 원', '')} 단위로 월 실수령액을 계산한 표입니다.
 예를 들어 연봉 5,000만 원이면 매달 약 <b>{won(sample['net'])}원</b>을 받습니다.</p>
 <div class="abc-note"><b>표의 조건</b>: 비과세 {won(nontax)}원(식대) · 부양가족 1명(본인) · 8~20세 자녀 없음 · 국민연금 상한은 {first_half['to'][:4]}년 7월 이후 기준.
 부양가족·자녀·비과세 금액이 다르면 <b>연봉 실수령액 계산기</b>로 직접 계산해 보세요.</div>
-<h2>연봉 구간 바로가기</h2><div class="abc-jump">{''.join(jumps)}</div>
-<div class="abc-tablewrap"><table>
+<h2>연봉 구간 바로가기</h2><div class="abc-jump" id="abc-jump">{''.join(jumps)}</div>
+<div class="abc-search" id="abc-search">
+<div class="abc-seg" role="group" aria-label="검색 기준"><button type="button" data-mode="salary" aria-pressed="true">연봉으로 찾기</button><button type="button" data-mode="net" aria-pressed="false">월 실수령액으로 찾기</button></div>
+<div class="abc-searchrow"><input id="abc-q" autocomplete="off" placeholder="예: 5천, 4,500만, 1억2천" aria-label="찾을 금액"><button type="button" id="abc-find">찾기</button></div>
+<div class="abc-found" id="abc-found" aria-live="polite">연봉이나 내 월급(실수령액)을 넣으면 해당 줄로 이동합니다.</div>
+<div class="abc-headwrap" id="abc-headwrap" aria-hidden="true"></div>
+</div>
+<div class="abc-tablewrap" id="abc-box"><table id="abc-table">
 <thead><tr><th>연봉</th><th>월 실수령액</th><th>월 급여</th><th>공제 합계</th><th>국민연금</th><th>건강보험</th><th>장기요양</th><th>고용보험</th><th>소득세</th><th>지방소득세</th></tr></thead>
 <tbody>{''.join(rows_html)}</tbody></table></div>
-<p class="abc-sub">단위: 원. 월 급여 = 연봉 ÷ 12 (상여금 없이 매달 같은 금액을 받는다고 가정).</p>
+<p class="abc-sub">단위: 원. 월 급여 = 연봉 ÷ 12 (상여금 없이 매달 같은 금액을 받는다고 가정). 화면을 내려도 검색창과 머리줄은 위에 고정되고, 표를 옆으로 밀어도 연봉 칸은 고정됩니다.</p>
 {_basis_html(R)}
 <h2>알아두면 좋은 점</h2>
 <ul>
@@ -152,13 +183,111 @@ def salary_table_page(year: int, *, start: int = 10_000_000, end: int = 200_000_
 </ul>
 {_sources_html(R)}
 <p class="abc-sub">기준 확인일: {R['checked_at']} · 이 표는 참고용 추정치이며, 정확한 금액은 회사 급여명세서를 확인하세요.</p>
+<script>{search_js}</script>
 </div>"""
     return Page(
         slug=f"salary-table-{year}",
         title=title,
         html=_compact(body),
-        description=f"{year}년 기준 연봉 {man(start)}~{man(end)} 월 실수령액과 4대보험·소득세 공제액 표",
+        description=f"{year}년 기준 연봉 {man(start)}~{man(end)} 월 실수령액과 4대보험·소득세 공제액 표 (연봉·월급으로 검색)",
     )
+
+
+# 연봉표 검색: 연봉 → 해당 줄, 월 실수령액 → 그 금액을 받는 연봉 줄 (표 안의 data-s, data-n 값을 사용)
+TABLE_SEARCH_JS = """
+(function(){
+  var root = document.getElementById("abc-search").parentNode;
+  var box = document.getElementById("abc-box"), bar = document.getElementById("abc-search");
+  var table = document.getElementById("abc-table"), headwrap = document.getElementById("abc-headwrap");
+  var headTable = document.createElement("table");
+  headTable.appendChild(table.tHead.cloneNode(true));
+  headwrap.appendChild(headTable);
+  root.className += " abc-js";
+  function syncWidths(){
+    var src = table.tHead.rows[0].cells, dst = headTable.tHead.rows[0].cells;
+    headTable.style.width = table.offsetWidth + "px";
+    root.style.setProperty("--abc-c1", src[0].getBoundingClientRect().width + "px");
+    for (var c = 0; c < src.length; c++) { var w = src[c].getBoundingClientRect().width + "px"; dst[c].style.width = w; dst[c].style.minWidth = w; dst[c].style.maxWidth = w; }
+    headwrap.scrollLeft = box.scrollLeft;
+  }
+  box.addEventListener("scroll", function(){ headwrap.scrollLeft = box.scrollLeft; });
+  window.addEventListener("resize", syncWidths);
+  syncWidths();
+  var q = document.getElementById("abc-q"), found = document.getElementById("abc-found");
+  var trs = box.querySelectorAll("tbody tr"), rows = [], mode = "salary", timer = null, last = null;
+  for (var i = 0; i < trs.length; i++) rows.push({ tr: trs[i], s: Number(trs[i].getAttribute("data-s")), n: Number(trs[i].getAttribute("data-n")) });
+  function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+  function manStr(n){
+    var e = Math.floor(n / 100000000), m = Math.round((n % 100000000) / 10000), out = "";
+    if (m === 10000) { e += 1; m = 0; }
+    if (e) out += e + "억 ";
+    if (m) out += fmt(m) + "만 ";
+    return (out || "0 ") + "원";
+  }
+  function parseAmount(raw){
+    var s = String(raw).replace(/[\\s,원]/g, "");
+    if (!s) return 0;
+    if (!/[억만천]/.test(s)) {
+      var n = Number(s);
+      if (!isFinite(n) || n <= 0) return 0;
+      return n < 100000 ? Math.round(n * 10000) : Math.round(n);
+    }
+    var total = 0, rest = s, i = rest.indexOf("억");
+    if (i >= 0) { total += (Number(rest.slice(0, i)) || 0) * 100000000; rest = rest.slice(i + 1); }
+    if (rest) {
+      var j = rest.indexOf("만"), part = j >= 0 ? rest.slice(0, j) : rest, k = part.indexOf("천"), v = 0;
+      if (k >= 0) v = (k === 0 ? 1 : (Number(part.slice(0, k)) || 0)) * 1000 + (Number(part.slice(k + 1)) || 0);
+      else v = Number(part) || 0;
+      total += v * 10000;
+    }
+    return Math.round(total);
+  }
+  function go(idx){
+    var r = rows[idx];
+    if (last) last.classList.remove("abc-hit");
+    r.tr.classList.add("abc-hit"); last = r.tr;
+    box.scrollLeft = 0; headwrap.scrollLeft = 0;
+    var y = window.pageYOffset + r.tr.getBoundingClientRect().top - bar.offsetHeight - 6;
+    window.scrollTo(0, Math.max(0, y));
+  }
+  function find(){
+    var t = parseAmount(q.value);
+    if (!t) { found.textContent = "금액을 숫자로 넣어 주세요. 예: 5천, 4,500만, 350만, 1억2천"; return; }
+    var first = rows[0], lastRow = rows[rows.length - 1], idx;
+    if (mode === "salary") {
+      var step = rows[1].s - first.s;
+      idx = Math.min(rows.length - 1, Math.max(0, Math.round((t - first.s) / step)));
+      var r = rows[idx], note = (t < first.s || t > lastRow.s) ? " (표 범위 밖이라 가장 가까운 줄로 이동)" : "";
+      found.innerHTML = "연봉 <b>" + manStr(t) + "</b> → 월 실수령액 <b>" + fmt(r.n) + "원</b>" + (r.s !== t ? " (" + manStr(r.s) + " 줄)" : "") + note;
+    } else {
+      if (t <= first.n) { idx = 0; found.innerHTML = "월 " + fmt(t) + "원은 표의 가장 낮은 연봉(" + manStr(first.s) + ", 월 " + fmt(first.n) + "원)보다 적습니다."; }
+      else if (t >= lastRow.n) { idx = rows.length - 1; found.innerHTML = "월 " + fmt(t) + "원은 표의 가장 높은 연봉(" + manStr(lastRow.s) + ", 월 " + fmt(lastRow.n) + "원)보다 많습니다."; }
+      else {
+        var hi = 0;
+        while (rows[hi].n < t) hi++;
+        var lo = hi - 1, a = rows[lo], b = rows[hi];
+        var est = a.s + (t - a.n) / (b.n - a.n) * (b.s - a.s);
+        est = Math.round(est / 100000) * 100000;
+        idx = (t - a.n) <= (b.n - t) ? lo : hi;
+        found.innerHTML = "월 실수령액 <b>" + fmt(t) + "원</b>을 받으려면 연봉 약 <b>" + manStr(est) + "</b> (" + manStr(rows[idx].s) + " 줄: 월 " + fmt(rows[idx].n) + "원)";
+      }
+    }
+    go(idx);
+  }
+  var segs = bar.querySelectorAll("[data-mode]");
+  for (var k = 0; k < segs.length; k++) segs[k].addEventListener("click", function(){
+    mode = this.getAttribute("data-mode");
+    for (var m = 0; m < segs.length; m++) segs[m].setAttribute("aria-pressed", segs[m] === this ? "true" : "false");
+    q.placeholder = mode === "salary" ? "예: 5천, 4,500만, 1억2천" : "예: 350만, 3,500,000";
+    if (q.value) find(); else q.focus();
+  });
+  document.getElementById("abc-find").addEventListener("click", find);
+  q.addEventListener("keydown", function(e){ if (e.key === "Enter") { e.preventDefault(); find(); } });
+  q.addEventListener("input", function(){ clearTimeout(timer); timer = setTimeout(function(){ if (q.value) find(); }, 500); });
+  var chips = document.querySelectorAll("#abc-jump a[data-i]");
+  for (var c = 0; c < chips.length; c++) chips[c].addEventListener("click", function(e){ e.preventDefault(); go(Number(this.getAttribute("data-i"))); });
+})();
+"""
 
 
 # ───────────────────────── 연봉 실수령액 계산기 ─────────────────────────
