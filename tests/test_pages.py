@@ -125,3 +125,15 @@ def test_blogger_new_page_gets_english_address_then_korean_title():
     assert seen == [("POST", "/blogger/v3/blogs/7/pages", "salary calculator"),
                     ("PUT", "/blogger/v3/blogs/7/pages/55", "연봉 실수령액 계산기")]
     assert out["url"].endswith("/p/salary-calculator.html")
+
+
+def test_publish_only_selected_page(make_app):
+    import pytest as _pytest
+
+    app = make_app()
+    pub = FakePagePublisher()
+    app.publisher_factory = lambda: pub
+    pipeline.publish_pages(app, only=["salary-calculator"])
+    assert [t for t, _ in pub.calls] == ["연봉 실수령액 계산기 (2026년 기준)"]
+    with _pytest.raises(ValueError, match="없는 페이지"):
+        pipeline.publish_pages(app, only=["nope"])

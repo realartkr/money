@@ -364,11 +364,19 @@ def remind_yearly_rates(app: App) -> None:
         )
 
 
-def publish_pages(app: App, *, upload: bool = True, year: int | None = None) -> list[dict]:
-    """계산기·연봉표 페이지를 만들어 pages/ 에 저장하고, upload 면 블로그 고정 페이지로 올린다."""
+def publish_pages(app: App, *, upload: bool = True, year: int | None = None, only: list[str] | None = None) -> list[dict]:
+    """계산기·연봉표 페이지를 만들어 pages/ 에 저장하고, upload 면 블로그 고정 페이지로 올린다.
+
+    only: 올릴 페이지 이름(slug) 목록. 비우면 전부.
+    """
     out_dir = app.cfg.root / "pages"
     out_dir.mkdir(parents=True, exist_ok=True)
     built = build_pages(year)
+    if only:
+        unknown = set(only) - {p.slug for p in built}
+        if unknown:
+            raise ValueError(f"없는 페이지 이름: {', '.join(sorted(unknown))} (있는 것: {', '.join(p.slug for p in built)})")
+        built = [p for p in built if p.slug in only]
     for page in built:
         (out_dir / f"{page.slug}.html").write_text(page.html + "\n", encoding="utf-8")
         app.say(f"페이지 생성: pages/{page.slug}.html  ({page.title})")

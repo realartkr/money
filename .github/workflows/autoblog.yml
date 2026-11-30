@@ -20,6 +20,10 @@ on:
         type: choice
         default: run
         options: [run, plan, write, publish, check, pages]
+      only:
+        description: "pages 실행 시 이 페이지만 올리기 (비우면 전부, 예: salary-calculator)"
+        type: string
+        default: ""
 
 permissions:
   contents: write
@@ -52,9 +56,10 @@ jobs:
           BLOGGER_REFRESH_TOKEN: ${{ secrets.BLOGGER_REFRESH_TOKEN }}
           WP_USERNAME: ${{ secrets.WP_USERNAME }}
           WP_APP_PASSWORD: ${{ secrets.WP_APP_PASSWORD }}
+          CMD: ${{ inputs.command || 'run' }}
+          ONLY: ${{ inputs.only }}
         run: |
-          cmd="${{ inputs.command || 'run' }}"
-          if [ "$cmd" = "pages" ]; then autoblog pages publish; else autoblog "$cmd"; fi
+          if [ "$CMD" = "pages" ]; then autoblog pages publish --only "$ONLY"; else autoblog "$CMD"; fi
 
       - name: 결과를 저장소에 저장
         if: always() # 중간에 실패해도 사용액 기록과 이미 쓴 초안은 남긴다

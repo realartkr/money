@@ -114,6 +114,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("pages", help="계산기·연봉표 페이지 만들기/올리기")
     p.add_argument("action", choices=["build", "publish"], help="build: 파일만 만들기, publish: 블로그에 올리기")
     p.add_argument("--year", type=int, help="기준 연도 (기본: 가장 최신)")
+    p.add_argument("--only", default="", help="이 페이지만 (쉼표로 구분, 예: salary-calculator)")
 
     args = parser.parse_args(argv)
     try:
@@ -139,7 +140,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "check":
             pipeline.check_connection(app)
         elif args.cmd == "pages":
-            pipeline.publish_pages(app, upload=args.action == "publish", year=args.year)
+            only = [x.strip() for x in args.only.split(",") if x.strip()]
+            pipeline.publish_pages(app, upload=args.action == "publish", year=args.year, only=only)
     except BudgetExceeded as e:
         print(f"예산 초과로 멈춤: {e}", file=sys.stderr)
         return 2
