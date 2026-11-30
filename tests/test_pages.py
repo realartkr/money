@@ -29,7 +29,9 @@ def test_man_format():
 
 def test_pages_contain_calculator_and_full_table():
     pages = {p.slug: p for p in build_pages(2026)}
-    assert set(pages) == {"salary-calculator", "salary-table-2026", "yearend-calculator-2026"}
+    assert set(pages) == {"salary-calculator", "salary-table-2026", "yearend-calculator-2026", "capital-gains-calculator-2026"}
+    cg = pages["capital-gains-calculator-2026"].html
+    assert "AutoblogCapitalGains" in cg and "중과 유예가 끝났습니다" in cg and "\n" not in cg
     ye = pages["yearend-calculator-2026"].html
     assert "AutoblogYearend" in ye and "AutoblogSalary" in ye and "9세 이상" in ye and "\n" not in ye
     table = pages["salary-table-2026"].html

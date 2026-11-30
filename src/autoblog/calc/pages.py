@@ -15,6 +15,8 @@ from pathlib import Path
 
 from .rates import available_years, load_rates
 from .salary import compute
+from .capital_gains import compute as cg_compute
+from .capital_gains import load_capital_gains
 from .yearend import compute as yearend_compute
 from .yearend import load_yearend
 
@@ -220,7 +222,7 @@ TABLE_SEARCH_JS = """
   var q = document.getElementById("abc-q"), found = document.getElementById("abc-found");
   var trs = box.querySelectorAll("tbody tr"), rows = [], mode = "salary", timer = null, last = null;
   for (var i = 0; i < trs.length; i++) rows.push({ tr: trs[i], s: Number(trs[i].getAttribute("data-s")), n: Number(trs[i].getAttribute("data-n")) });
-  function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+  function fmt(n){ return (Math.round(n) || 0).toLocaleString("ko-KR"); }
   function manStr(n){
     var e = Math.floor(n / 100000000), m = Math.round((n % 100000000) / 10000), out = "";
     if (m === 10000) { e += 1; m = 0; }
@@ -552,7 +554,7 @@ YEAREND_UI_JS = """
   function num(id){ var el = $(id); return el ? Math.max(0, Math.floor(Number(String(el.value).replace(/[^0-9]/g, "")) || 0)) : 0; }
   function raw(id){ var el = $(id); return el ? String(el.value).replace(/[^0-9]/g, "") : ""; }
   function chk(id){ var el = $(id); return el && el.checked ? 1 : 0; }
-  function fmt(n){ return Math.round(n).toLocaleString("ko-KR"); }
+  function fmt(n){ return (Math.round(n) || 0).toLocaleString("ko-KR"); }
   function estimate(annual, nontax, family, kids){
     var a = { annualSalary: annual, nontaxableMonthly: nontax, family: family, children: kids };
     a.onDate = R.year + "-03-01"; var h1 = S.compute(R, a);
@@ -615,6 +617,132 @@ YEAREND_UI_JS = """
 """
 
 
+# ───────────────────────── 주택 양도소득세 계산기 ─────────────────────────
+
+
+def capital_gains_calculator_page(year: int) -> Page:
+    C = load_capital_gains(year)
+    js = _one_line_js((ASSETS / "capital_gains.js").read_text(encoding="utf-8"))
+    c_data = json.dumps({k: v for k, v in C.items() if k not in ("sources", "regulated_areas_note")},
+                        ensure_ascii=False, separators=(",", ":"))
+    ex = cg_compute(C, dict(sale_price=2_000_000_000, acq_price=1_000_000_000, homes=1, residence_years=10,
+                            acq_date=f"{year - 10}-01-01", sale_date=f"{year}-01-02"))
+    ex2 = cg_compute(C, dict(sale_price=800_000_000, acq_price=500_000_000, homes=2, regulated_at_sale=True,
+                             acq_date=f"{year - 10}-01-01", sale_date=f"{year}-11-30"))
+    until = C["surcharge_suspended_until"]
+    until_kr = f"{int(until[:4])}년 {int(until[5:7])}월 {int(until[8:10])}일"
+    years_opts = "".join(f'<option value="{n}">{n}년{" 이상" if n == 10 else ""}</option>' for n in range(0, 11))
+    ui_js = _one_line_js(CG_UI_JS)
+    body = f"""<div class="abc"><style>{_one_line_css(CSS)}.abc .abc-bad{{color:#c2410c}}.abc .abc-warn{{background:#fff4e5;border-radius:10px;padding:10px 12px;margin-top:10px;font-size:.92em}}</style>
+<p>집을 팔 때 내는 <b>양도소득세와 지방소득세</b>를 {year}년 현행 세법으로 계산합니다. 1세대 1주택 비과세와 12억 원 초과 고가주택,
+장기보유특별공제(최대 80%), 2년 미만 단기 세율, 조정대상지역 다주택 중과까지 반영합니다.</p>
+<div class="abc-note"><b>다주택자 중과 유예가 끝났습니다.</b> 보유 2년 이상 주택이라도 {until_kr} 이후 조정대상지역 주택을 팔면
+기본세율에 20%p(2주택)·30%p(3주택 이상)가 더해지고 장기보유특별공제를 받지 못합니다.
+(예: 2주택자가 10년 보유한 조정대상지역 주택을 3억 원 남기고 팔면 세금이 약 {won(ex2['total'])}원)</div>
+<div class="abc-card"><div class="abc-grid">
+<div><label for="cg-sale">양도가액 (판 가격)</label><input id="cg-sale" inputmode="numeric" value="1500000000"><div class="abc-hint" id="cg-sale-h"></div></div>
+<div><label for="cg-acq">취득가액 (산 가격)</label><input id="cg-acq" inputmode="numeric" value="800000000"><div class="abc-hint" id="cg-acq-h"></div></div>
+<div><label for="cg-exp">필요경비</label><input id="cg-exp" inputmode="numeric" value="0" placeholder="0"><div class="abc-hint">취득세·중개수수료·법무사 비용·확장 공사 등</div></div>
+<div><label for="cg-acqdate">취득일</label><input id="cg-acqdate" type="date" value="{year - 6}-03-01"><div class="abc-hint"></div></div>
+<div><label for="cg-saledate">양도일 (잔금일)</label><input id="cg-saledate" type="date" value="{year}-12-01"><div class="abc-hint" id="cg-hold"></div></div>
+<div><label for="cg-res">이 집에 실제로 산 기간</label><select id="cg-res">{years_opts}</select><div class="abc-hint">보유기간 중 거주한 기간</div></div>
+<div><label for="cg-homes">팔 때 우리 세대 주택 수</label><select id="cg-homes"><option value="1">1주택</option><option value="2">2주택</option><option value="3">3주택 이상</option></select><div class="abc-hint">입주권·분양권 포함</div></div>
+<div><label><input type="checkbox" id="cg-special" style="width:auto;margin-right:6px">일시적 2주택 등 1주택 특례</label><div class="abc-hint">이사·상속·혼인 등으로 비과세 특례를 받는 경우</div></div>
+<div><label><input type="checkbox" id="cg-regsale" style="width:auto;margin-right:6px">지금 조정대상지역에 있는 집</label><div class="abc-hint">다주택 중과 판단</div></div>
+<div><label><input type="checkbox" id="cg-regacq" style="width:auto;margin-right:6px">살 때 조정대상지역이었던 집</label><div class="abc-hint">1주택 비과세에 2년 거주 필요</div></div>
+</div></div>
+<div class="abc-card" aria-live="polite">
+<div class="abc-sub" id="cg-label">내야 할 세금 (양도소득세 + 지방소득세)</div>
+<div class="abc-big" id="cg-result">-</div>
+<div class="abc-sub" id="cg-sub"></div>
+<div id="cg-warn"></div>
+<div class="abc-tablewrap" style="margin-top:12px"><table class="abc-kv"><tbody id="cg-breakdown"></tbody></table></div>
+</div>
+<noscript><p>이 계산기는 자바스크립트가 필요합니다.</p></noscript>
+<h2>계산 방법</h2>
+<ul>
+<li><b>1세대 1주택 비과세</b>: 2년 이상 보유(살 때 조정대상지역이었다면 2년 이상 거주)하면 양도가액 12억 원까지 세금이 없습니다.
+12억 원을 넘으면 넘는 비율만큼만 과세합니다. (예: 20억 원에 팔고 10억 원에 산 집을 10년 보유·거주했다면 약 {won(ex['total'])}원)</li>
+<li><b>장기보유특별공제</b>: 3년 이상 보유하면 양도차익의 6%(3년)~30%(15년 이상)를 빼 줍니다.
+1세대 1주택이고 2년 이상 거주했다면 보유 연 4%(최대 40%) + 거주 연 4%(최대 40%), 최대 80%까지 빼 줍니다.</li>
+<li><b>세율</b>: 1년 미만 보유 70%, 2년 미만 60%, 그 이상은 기본세율 6~45%. 조정대상지역 다주택은 +20%p/+30%p.</li>
+<li><b>기본공제</b>: 1년에 한 번 250만 원. <b>지방소득세</b>: 양도소득세의 10%.</li>
+</ul>
+<h2>조정대상지역</h2>
+<p class="abc-sub">{html.escape(C['regulated_areas_note'])}</p>
+<h2>이 계산기가 반영하지 않는 것</h2>
+<ul>
+<li>중과 배제 예외(지방 저가주택, 장기임대주택, 상속·혼인 합가 등), 조세특례 감면, 같은 해 여러 채를 판 경우 합산 과세</li>
+<li>일시적 2주택 등 특례 요건 충족 여부는 직접 판단해 체크해야 합니다.</li>
+<li>세금은 금액이 커서 작은 차이도 중요합니다. 실제 신고 전에는 홈택스 모의계산이나 세무사 상담을 받으세요.</li>
+</ul>
+{_yearend_sources_html(C)}
+<p class="abc-sub">기준 확인일: {C['checked_at']} · 참고용 계산 결과입니다.</p>
+<script>window.__ABC_CG__={c_data};</script>
+<script>{js}</script>
+<script>{ui_js}</script>
+</div>"""
+    return Page(
+        slug=f"capital-gains-calculator-{year}",
+        title=f"주택 양도소득세 계산기 ({year}년 기준, 다주택 중과 반영)",
+        html=_compact(body),
+        description=f"{year}년 현행 세법 기준 주택 양도소득세 계산기: 1세대1주택 비과세·고가주택·장기보유특별공제·다주택 중과",
+    )
+
+
+CG_UI_JS = """
+(function(){
+  var C = window.__ABC_CG__, E = window.AutoblogCapitalGains;
+  function $(id){ return document.getElementById("cg-" + id); }
+  function num(id){ return Math.max(0, Math.floor(Number(String($(id).value).replace(/[^0-9]/g, "")) || 0)); }
+  function fmt(n){ return (Math.round(n) || 0).toLocaleString("ko-KR"); }
+  function hangul(n){
+    if (!n) return "";
+    var e = Math.floor(n / 100000000), m = Math.floor((n % 100000000) / 10000), s = "";
+    if (e) s += e + "억 ";
+    if (m) s += fmt(m) + "만 ";
+    return s + "원";
+  }
+  var d = new Date(), t = d.getFullYear() + "-" + ("0" + (d.getMonth() + 1)).slice(-2) + "-" + ("0" + d.getDate()).slice(-2);
+  $("saledate").value = t;
+  function run(){
+    $("sale-h").textContent = hangul(num("sale")); $("acq-h").textContent = hangul(num("acq"));
+    var acqDate = $("acqdate").value, saleDate = $("saledate").value;
+    if (!acqDate || !saleDate) return;
+    var r = E.compute(C, {
+      sale_price: num("sale"), acq_price: num("acq"), expenses: num("exp"), homes: num("homes"),
+      residence_years: num("res"), special_one_home: $("special").checked, regulated_at_sale: $("regsale").checked,
+      regulated_at_acq: $("regacq").checked, acq_date: acqDate, sale_date: saleDate
+    });
+    $("hold").textContent = "보유기간 " + Math.floor(r.holding_months / 12) + "년 " + (r.holding_months % 12) + "개월";
+    $("result").textContent = fmt(r.total) + "원";
+    $("result").className = "abc-big" + (r.total > 0 ? " abc-bad" : "");
+    $("sub").textContent = r.fully_exempt ? "1세대 1주택 비과세 대상입니다 (양도가액 12억 원 이하)." : ("적용 세율: " + r.rate_label);
+    var warn = "";
+    if (r.surcharge) warn = "조정대상지역 다주택 중과 대상입니다 (+" + r.surcharge + "%p, 장기보유특별공제 없음). 중과 유예는 " + C.surcharge_suspended_until + "에 끝났습니다.";
+    else if (r.surcharge_suspended) warn = "중과 유예 기간(" + C.surcharge_suspended_until + "까지) 안에 판 경우로 계산했습니다.";
+    else if (r.one_home && !r.exempt_requirements) warn = "1주택이지만 비과세 요건(2년 보유" + ($("regacq").checked ? "·2년 거주" : "") + ")을 채우지 못해 과세됩니다.";
+    $("warn").innerHTML = warn ? '<div class="abc-warn">' + warn + "</div>" : "";
+    var rows = [["양도차익", r.gain]];
+    if (r.high_price) rows.push(["12억 원 초과분 과세 (고가주택)", r.taxable_gain]);
+    if (!r.fully_exempt) {
+      rows.push(["장기보유특별공제 (" + r.ltd_rate + "%)", -r.ltd], ["양도소득금액", r.income], ["기본공제", -r.basic_deduction],
+                ["과세표준", r.base], ["양도소득세", r.tax], ["지방소득세", r.local_tax]);
+    }
+    var h = "";
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i][1], strong = rows[i][0] === "과세표준" || rows[i][0] === "양도소득세";
+      h += "<tr><td>" + (strong ? "<b>" + rows[i][0] + "</b>" : rows[i][0]) + "</td><td>" + (v < 0 ? "−" + fmt(-v) : fmt(v)) + "원</td></tr>";
+    }
+    $("breakdown").innerHTML = h;
+  }
+  var els = document.querySelectorAll(".abc input, .abc select");
+  for (var i = 0; i < els.length; i++) { els[i].addEventListener("input", run); els[i].addEventListener("change", run); }
+  run();
+})();
+"""
+
+
 def _compact(body: str) -> str:
     """HTML 태그 사이 줄바꿈을 없앤다 (블로거의 자동 <br> 변환 대비)."""
     return re.sub(r">\s*\n\s*<", "><", body).replace("\n", " ")
@@ -628,6 +756,9 @@ def build_pages(year: int | None = None) -> list[Page]:
     yearend_dir = Path(__file__).parent / "data"
     yearend_years = sorted(int(p.stem.split("_")[1]) for p in yearend_dir.glob("yearend_*.yaml"))
     pages += [yearend_calculator_page(y) for y in yearend_years if y in years]
+    cg_years = sorted(int(p.stem.split("_")[-1]) for p in yearend_dir.glob("capital_gains_*.yaml"))
+    if cg_years:
+        pages.append(capital_gains_calculator_page(cg_years[-1]))
     return pages
 
 
