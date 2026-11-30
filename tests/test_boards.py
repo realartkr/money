@@ -172,3 +172,27 @@ def test_blogger_needs_url_and_keys():
         BloggerPublisher(BloggerConfig(blog_url="https://○○.blogspot.com"), "a", "b", "c")
     with pytest.raises(PublishError, match="BLOGGER_REFRESH_TOKEN"):
         BloggerPublisher(BloggerConfig(blog_url="https://x.blogspot.com"), "a", "b", "")
+
+
+def test_unpublish_reverts_blogger_post(make_app, tmp_path):
+    seen = []
+
+    def handler(req):
+        if "oauth2" in str(req.url):
+            return httpx2.Response(200, json={"access_token": "AT"})
+        if req.url.path.endswith("/byurl"):
+            return httpx2.Response(200, json={"id": "7"})
+        seen.append((req.method, req.url.path))
+        return httpx2.Response(200, json={"id": "999", "status": "DRAFT"})
+
+    app = make_app()
+    pub = _blogger(handler)
+    app.publisher_factory = lambda: pub
+    d = Draft(meta={"id": "t0009", "status": "published", "title": "t", "remote_id": "999"}, body="b",
+              path=app.cfg.drafts_dir / "t0009-x.md")
+    d.save()
+    pipeline.unpublish(app, "t0009")
+    assert seen == [("POST", "/blogger/v3/blogs/7/posts/999/revert")]
+    assert Draft.load(d.path).status == "unpublished"
+    with pytest.raises(ValueError, match="올라간 글이 아닙니다"):
+        pipeline.unpublish(app, "t0009")

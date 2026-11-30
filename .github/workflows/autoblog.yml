@@ -21,9 +21,9 @@ on:
         description: "실행할 명령"
         type: choice
         default: run
-        options: [run, plan, write, publish, check, pages]
+        options: [run, plan, write, publish, check, pages, unpublish]
       only:
-        description: "pages 실행 시 이 페이지만 올리기 (비우면 전부, 예: salary-calculator)"
+        description: "pages: 이 페이지만 올리기 (예: salary-calculator) / unpublish: 내릴 글 id (예: t0001)"
         type: string
         default: ""
 
@@ -61,7 +61,9 @@ jobs:
           CMD: ${{ inputs.command || 'run' }}
           ONLY: ${{ inputs.only }}
         run: |
-          if [ "$CMD" = "pages" ]; then autoblog pages publish --only "$ONLY"; else autoblog "$CMD"; fi
+          if [ "$CMD" = "pages" ]; then autoblog pages publish --only "$ONLY"
+          elif [ "$CMD" = "unpublish" ]; then autoblog unpublish "$ONLY"
+          else autoblog "$CMD"; fi
 
       - name: 결과를 저장소에 저장
         if: always() # 중간에 실패해도 사용액 기록과 이미 쓴 초안은 남긴다

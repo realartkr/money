@@ -76,7 +76,7 @@ class TopicStore:
 
 # ───────────────────────── 초안 ─────────────────────────
 
-DRAFT_STATUSES = ("draft", "approved", "published", "rejected")
+DRAFT_STATUSES = ("draft", "approved", "published", "unpublished", "rejected")
 _FM = re.compile(r"\A---\n(.*?)\n---\n?(.*)\Z", re.DOTALL)
 
 

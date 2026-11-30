@@ -279,6 +279,20 @@ def approve(app: App, key: str, force: bool = False) -> Draft:
     return draft
 
 
+def unpublish(app: App, key: str) -> Draft:
+    """올린 글을 블로그에서 내린다."""
+    draft = app.drafts.find(key)
+    if draft.status != "published" or not draft.meta.get("remote_id"):
+        raise ValueError(f"{draft.id} 는 블로그에 올라간 글이 아닙니다 (상태: {draft.status}).")
+    publisher: Publisher = app.publisher_factory()
+    publisher.unpublish(str(draft.meta["remote_id"]))
+    draft.meta["status"] = "unpublished"
+    draft.meta["unpublished_at"] = now_kst().isoformat()
+    draft.save()
+    app.say(f"[{draft.id}] 블로그에서 내렸습니다: {draft.title}")
+    return draft
+
+
 def reject(app: App, key: str) -> Draft:
     draft = app.drafts.find(key)
     draft.meta["status"] = "rejected"

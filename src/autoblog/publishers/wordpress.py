@@ -79,6 +79,9 @@ class WordPressPublisher:
         page = self._check(self.http.post(path, json=payload), "페이지 발행")
         return {"url": page.get("link", ""), "remote_id": page.get("id")}
 
+    def unpublish(self, remote_id: str) -> None:
+        self._check(self.http.post(f"/posts/{remote_id}", json={"status": "draft"}), "글 내리기")
+
     def check(self) -> str:
         me = self._check(self.http.get("/users/me", params={"context": "edit"}), "연결 확인")
         return f"연결 성공: {self.cfg.url} (사용자 '{me.get('name', '')}')"

@@ -108,6 +108,8 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("reject", help="초안 버리기")
     p.add_argument("id")
     sub.add_parser("publish", help="승인된 초안 발행")
+    p = sub.add_parser("unpublish", help="올린 글 내리기")
+    p.add_argument("id", help="글 id (예: t0001)")
     sub.add_parser("run", help="하루치 자동 실행")
     sub.add_parser("usage", help="API 사용액 보기")
     sub.add_parser("check", help="발행처 연결 확인")
@@ -131,6 +133,8 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "reject":
             d = pipeline.reject(app, args.id)
             print(f"{d.id} 버림: {d.title}")
+        elif args.cmd == "unpublish":
+            pipeline.unpublish(app, args.id)
         elif args.cmd == "publish":
             pipeline.publish_approved(app)
         elif args.cmd == "run":

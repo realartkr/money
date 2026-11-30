@@ -146,6 +146,11 @@ class BloggerPublisher:
             page = self._api("POST", f"/blogs/{blog_id}/pages", params={"isDraft": "false"}, json=body)
         return {"url": page.get("url", ""), "remote_id": page.get("id")}
 
+    def unpublish(self, remote_id: str) -> None:
+        """올린 글을 블로그에서 내린다 (블로거 '초안'으로 되돌림. 블로거 관리 화면에서 다시 게시할 수 있다)."""
+        blog_id = self.blog()["id"]
+        self._api("POST", f"/blogs/{blog_id}/posts/{remote_id}/revert")
+
     def check(self) -> str:
         b = self.blog()
         posts = (b.get("posts") or {}).get("totalItems", 0)
