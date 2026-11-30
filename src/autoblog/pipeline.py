@@ -372,6 +372,7 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
     out_dir = app.cfg.root / "pages"
     out_dir.mkdir(parents=True, exist_ok=True)
     built = build_pages(year)
+    _add_page_nav(built, app.cfg.site.url or app.cfg.publish.blogger.blog_url)
     if only:
         unknown = set(only) - {p.slug for p in built}
         if unknown:
@@ -408,3 +409,19 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
     if publisher.name == "html":
         app.say("HTML 모드: pages/ 폴더의 파일을 블로그 편집기의 HTML 모드에 붙여넣으세요.")
     return done
+
+
+def _add_page_nav(pages: list, site_url: str) -> None:
+    """각 계산기 페이지 맨 아래에 다른 계산기로 가는 바로가기를 붙인다 (블로그 메뉴 대신)."""
+    if not site_url:
+        return
+    base = site_url.rstrip("/")
+    for page in pages:
+        links = "".join(
+            f'<li><a href="{base}/p/{other.slug}.html">{other.title}</a></li>'
+            for other in pages
+            if other.slug != page.slug
+        )
+        nav = f'<h2>다른 계산기</h2><ul class="abc-othercalc">{links}</ul>'
+        if page.html.endswith("</div>"):
+            page.html = page.html[: -len("</div>")] + nav + "</div>"

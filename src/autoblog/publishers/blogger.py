@@ -114,12 +114,17 @@ class BloggerPublisher:
             "labels": self.labels_for(draft),
         }
         is_draft = self.cfg.status == "draft"
+        slug = str(draft.meta.get("slug") or "").strip()
+        first = dict(body, title=slug.replace("-", " ")) if slug and not is_draft else body
         post = self._api(
             "POST",
             f"/blogs/{blog_id}/posts/",
             params={"isDraft": "true" if is_draft else "false"},
-            json=body,
+            json=first,
         )
+        if first is not body:
+            # 블로거는 처음 게시할 때의 제목으로 주소를 정한다: 영어 slug 로 주소를 정한 뒤 한글 제목으로 바꾼다
+            post = self._api("PUT", f"/blogs/{blog_id}/posts/{post['id']}", json=dict(body, id=post["id"]))
         url = post.get("url") or f"https://www.blogger.com/blog/post/edit/{blog_id}/{post.get('id')}"
         return {"url": url, "remote_id": post.get("id")}
 

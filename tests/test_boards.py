@@ -129,16 +129,18 @@ def test_blogger_publish_flow(tmp_path):
             assert req.url.params["url"] == "https://my.blogspot.com"
             return httpx2.Response(200, json={"id": "123", "name": "내 블로그", "url": "https://my.blogspot.com/",
                                               "posts": {"totalItems": 5}})
-        if req.url.path == "/blogger/v3/blogs/123/posts/":
+        if req.url.path in ("/blogger/v3/blogs/123/posts/", "/blogger/v3/blogs/123/posts/999"):
             return httpx2.Response(200, json={"id": "999", "url": "https://my.blogspot.com/2026/12/post.html"})
         return httpx2.Response(500)
 
     pub = _blogger(handler)
-    d = Draft(meta={"title": "제목", "category": "정부지원·세금", "tags": ["a", "b"]}, body="", path=tmp_path / "x.md")
+    d = Draft(meta={"title": "제목", "slug": "my-post", "category": "정부지원·세금", "tags": ["a", "b"]}, body="", path=tmp_path / "x.md")
     out = pub.publish(d, "<p>본문</p>")
     assert out == {"url": "https://my.blogspot.com/2026/12/post.html", "remote_id": "999"}
     post_req = seen[-1]
-    assert post_req.url.params["isDraft"] == "false"
+    assert post_req.method == "PUT", "새 글은 영어 제목으로 먼저 올린 뒤 한글 제목으로 바꾼다"
+    first = [r for r in seen if r.method == "POST" and r.url.path.endswith("/posts/")][0]
+    assert first.url.params["isDraft"] == "false"
     body = json.loads(post_req.content)
     assert body["labels"] == ["정부지원·세금"] and body["content"] == "<p>본문</p>"
     assert "글 5개" in pub.check()

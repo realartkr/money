@@ -137,3 +137,12 @@ def test_publish_only_selected_page(make_app):
     assert [t for t, _ in pub.calls] == ["연봉 실수령액 계산기 (2026년 기준)"]
     with _pytest.raises(ValueError, match="없는 페이지"):
         pipeline.publish_pages(app, only=["nope"])
+
+
+def test_each_page_links_to_other_calculators(make_app, project):
+    app = make_app()
+    pub = FakePagePublisher()
+    app.publisher_factory = lambda: pub
+    pipeline.publish_pages(app, upload=False)
+    html = (project / "pages" / "salary-calculator.html").read_text(encoding="utf-8")
+    assert "다른 계산기" in html and "/p/salary-table-2026.html" in html and "/p/salary-calculator.html" not in html
