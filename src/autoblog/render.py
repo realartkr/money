@@ -27,6 +27,9 @@ _A_TAG = re.compile(r'<a href="([^"]+)"([^>]*)>')
 _IMG_TAG = re.compile(r"<img\b([^>]*?)\s*/?>")
 _ATTR = re.compile(r'(\w+)="([^"]*)"')
 IMG_STYLE = "display:block;max-width:100%;height:auto;margin:24px auto;border-radius:12px"
+# 블로거 테마는 인용문(blockquote)을 기울임·큰따옴표로 꾸며서 요약·안내 상자로 쓰기 어색하다 → 일반 상자로 바꾼다
+BOX_OPEN = ('<div style="background:#f4f7fb;border-left:4px solid #1659b8;border-radius:8px;'
+            'padding:14px 18px;margin:20px 0;font-style:normal">')
 
 
 def _fix_images(out: str, image_resolver) -> str:
@@ -57,6 +60,7 @@ def to_html(body: str, affiliate_urls: list[str], site_url: str = "", image_reso
     """image_resolver(src) -> (주소, (가로, 세로) | None): 초안 속 그림 경로를 블로그용 주소로 바꾼다."""
     out = md.markdown(body, extensions=["extra", "sane_lists"], output_format="html")
     out = _fix_images(out, image_resolver)
+    out = re.sub(r"<blockquote>\s*", BOX_OPEN, out).replace("</blockquote>", "</div>")
     affiliates = {normalize_url(u) for u in affiliate_urls}
     own = normalize_url(site_url) if site_url else ""
 

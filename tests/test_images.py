@@ -211,3 +211,8 @@ def test_blogger_update_uses_patch_and_keeps_address():
     pub.update("999", d, '<p><img src="https://cdn.x/a.jpg?x=1&amp;y=2" alt=""></p><img src="https://cdn.x/b.png">')
     assert seen[0][2]["images"] == [{"url": "https://cdn.x/a.jpg?x=1&y=2"}]
     assert out == {"url": "https://my.blogspot.com/2026/12/x.html", "remote_id": "999"}
+
+
+def test_blockquote_becomes_plain_box():
+    out = to_html("> **요약**\n>\n> - 하나\n", [])
+    assert "<blockquote" not in out and out.startswith("<div style=") and "<li>하나</li>" in out
