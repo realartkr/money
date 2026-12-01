@@ -40,6 +40,8 @@ function ensureFont() {
   execSync('fc-cache -f', { stdio: 'ignore' });
 }
 
+// highlight: 강조할 항목 번호(0부터) 하나 또는 배열
+const isHl = (c, i, dflt) => { const h = c.highlight ?? dflt; return Array.isArray(h) ? h.includes(i) : h === i; };
 const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 // **강조** 만 허용, 줄바꿈은 \n
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
@@ -110,30 +112,31 @@ const T = {
   columns(c) {
     const max = Math.max(...c.items.map(t => t.value));
     const H = 330;
-    const hl = c.highlight ?? c.items.length - 1;
+    const hl = i => isHl(c, i, c.items.length - 1);
+    const cw = c.items.length <= 3 ? 300 : 180;
     return `<style>
       .plot { display: flex; align-items: flex-end; justify-content: space-around; height: ${H + 70}px; margin-top: 40px;
               border-bottom: 3px solid ${C.ink}; padding: 0 20px; }
-      .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 180px; }
+      .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: ${cw}px; }
       .col .v { font-size: 34px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 12px; color: ${C.ink}; }
       .col .v.dim { color: ${C.sub}; font-weight: 700; }
-      .col .b { width: 96px; border-radius: 10px 10px 0 0; background: ${C.barSoft}; }
+      .col .b { width: ${c.items.length <= 3 ? 130 : 96}px; border-radius: 10px 10px 0 0; background: ${C.barSoft}; }
       .col .b.hl { background: ${C.bar}; }
       .labels { display: flex; justify-content: space-around; padding: 16px 20px 0; }
-      .labels div { width: 180px; text-align: center; font-size: 27px; font-weight: 600; color: ${C.sub}; }
+      .labels div { width: ${cw}px; text-align: center; line-height: 1.35; font-size: 27px; font-weight: 600; color: ${C.sub}; }
       .labels div.hl { color: ${C.ink}; font-weight: 800; }
       .unit { font-size: 22px; color: ${C.faint}; text-align: right; margin-top: 18px; }
     </style>
     <div class="card">${head(c)}
-      <div class="plot">${c.items.map((t, i) => `<div class="col"><div class="v${i === hl ? '' : ' dim'}">${esc(t.display ?? t.value.toLocaleString('ko-KR'))}</div>
-        <div class="b${i === hl ? ' hl' : ''}" style="height:${Math.max(6, Math.round((t.value / max) * H))}px"></div></div>`).join('')}</div>
-      <div class="labels">${c.items.map((t, i) => `<div class="${i === hl ? 'hl' : ''}">${esc(t.label)}</div>`).join('')}</div>
+      <div class="plot">${c.items.map((t, i) => `<div class="col"><div class="v${hl(i) ? '' : ' dim'}">${esc(t.display ?? t.value.toLocaleString('ko-KR'))}</div>
+        <div class="b${hl(i) ? ' hl' : ''}" style="height:${Math.max(6, Math.round((t.value / max) * H))}px"></div></div>`).join('')}</div>
+      <div class="labels">${c.items.map((t, i) => `<div class="${hl(i) ? 'hl' : ''}">${esc(t.label).replace(/\n/g, '<br>')}</div>`).join('')}</div>
       ${c.unit ? `<div class="unit">단위: ${esc(c.unit)}</div>` : ''}${foot(c)}</div>`;
   },
 
   hbars(c) {
     const max = Math.max(...c.items.map(t => t.value));
-    const hl = c.highlight ?? 0;
+    const hl = i => isHl(c, i, 0);
     return `<style>
       .rows { margin-top: 40px; display: flex; flex-direction: column; gap: 30px; }
       .row { display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 24px; }
@@ -146,7 +149,7 @@ const T = {
     </style>
     <div class="card">${head(c)}<div class="rows">${c.items.map((t, i) => `
       <div class="row"><div class="l">${esc(t.label)}${t.note ? `<small>${esc(t.note)}</small>` : ''}</div>
-      <div class="track"><div class="b${i === hl ? ' hl' : ''}" style="width:${Math.max(8, Math.round((t.value / max) * 560))}px"></div>
+      <div class="track"><div class="b${hl(i) ? ' hl' : ''}" style="width:${Math.max(8, Math.round((t.value / max) * 560))}px"></div>
       <div class="v">${esc(t.display ?? t.value.toLocaleString('ko-KR'))}</div></div></div>`).join('')}</div>${foot(c)}</div>`;
   },
 

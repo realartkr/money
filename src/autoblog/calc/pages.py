@@ -65,6 +65,8 @@ CSS = """
 .abc *{box-sizing:border-box}
 .abc h2{font-size:1.25em;margin:1.6em 0 .6em}
 .abc p,.abc li{color:var(--abc-ink)}
+.abc>p:first-of-type::first-line{color:var(--abc-ink)}
+.abc .abc-nd{display:inline-block;width:0;height:0}
 .abc .abc-sub{color:var(--abc-sub);font-size:.92em}
 .abc .abc-card{border:1px solid var(--abc-line);border-radius:12px;padding:16px;margin:16px 0;background:#fff}
 .abc .abc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
@@ -744,8 +746,14 @@ CG_UI_JS = """
 
 
 def _compact(body: str) -> str:
-    """HTML 태그 사이 줄바꿈을 없앤다 (블로거의 자동 <br> 변환 대비)."""
-    return re.sub(r">\s*\n\s*<", "><", body).replace("\n", " ")
+    """HTML 태그 사이 줄바꿈을 없앤다 (블로거의 자동 <br> 변환 대비).
+
+    블로거 테마가 본문 첫 글자를 크게(드롭캡)·첫 줄을 주황색으로 꾸미는데, 계산기 페이지에서는 어색하다.
+    첫 문단 맨 앞에 크기 0 인 inline-block 을 두면 브라우저가 첫 글자 꾸미기를 하지 않는다 (CSS 규칙상
+    '앞에 다른 내용이 있는 줄'에는 ::first-letter 가 생기지 않음).
+    """
+    body = re.sub(r">\s*\n\s*<", "><", body).replace("\n", " ")
+    return re.sub(r"(</style>\s*<p>)", r'\1<span class="abc-nd" aria-hidden="true"></span>', body, count=1)
 
 
 def build_pages(year: int | None = None) -> list[Page]:
