@@ -6,7 +6,7 @@ name: trends
 
 on:
   schedule:
-    - cron: "7 * * * *" # 매시 7분
+    - cron: "37 * * * *" # 매시 37분 (정각 무렵은 GitHub이 바빠 예약 실행이 밀리거나 빠짐)
   workflow_dispatch:
 
 permissions:
