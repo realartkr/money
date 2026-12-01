@@ -1,25 +1,29 @@
 # 다음(Daum) 실시간 트렌드·뉴스를 매시간 기록합니다 (오전 10시 이슈 브리핑용).
+#
+# 공개 저장소라 GitHub Actions 실행 시간이 무료·무제한이어서, 예약 실행(몇 시간씩 밀릴 수 있음)에 기대지 않고
+# 한 번 켜지면 약 5시간 40분 동안 깨어 있으면서 매시 5분에 기록하고, 끝나기 전에 다음 실행을 스스로 켭니다.
+# 아래 schedule 은 이어 켜기가 끊겼을 때 다시 시작시키는 안전장치입니다.
 # 기록은 별도 브랜치 'trends' 의 날짜별 파일에 쌓이고, 14일 지난 파일은 지웁니다.
-# 오전 10시 브리핑 전까지 끊기지 않도록 24시간 매시간 기록합니다 (다음은 01~06시 제한 운영이라 그 시간 데이터는 적을 수 있음).
 
 name: trends
 
 on:
-  schedule:
-    - cron: "37 * * * *" # 매시 37분 (정각 무렵은 GitHub이 바빠 예약 실행이 밀리거나 빠짐)
   workflow_dispatch:
+  schedule:
+    - cron: "41 */6 * * *" # 이어 켜기가 끊겼을 때를 대비한 재시작 (밀려도 괜찮음)
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: trends
   cancel-in-progress: false
 
 jobs:
-  snapshot:
+  record:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -32,24 +36,39 @@ jobs:
           if ! git clone -q --depth 1 --branch trends "$REPO_URL" store 2>/dev/null; then
             mkdir store && cd store && git init -q -b trends && git remote add origin "$REPO_URL"
           fi
+          cd store
+          git config user.name "autoblog-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: 수집
+      - name: 매시간 기록 (약 5시간 40분)
         run: |
-          python3 main/tools/daum_trends.py snapshot "store/$(TZ=Asia/Seoul date +%Y-%m-%d).jsonl"
-          python3 - <<'PY'
+          end=$(( $(date +%s) + 5*3600 + 40*60 ))
+          while :; do
+            day=$(TZ=Asia/Seoul date +%Y-%m-%d)
+            python3 main/tools/daum_trends.py snapshot "store/$day.jsonl" || true
+            python3 - <<'PY'
           import glob, os, datetime
           cutoff = (datetime.date.today() - datetime.timedelta(days=14)).isoformat()
           for p in glob.glob("store/*.jsonl"):
               if os.path.basename(p)[:10] < cutoff:
                   os.remove(p)
           PY
+            (
+              cd store
+              git add -A
+              if ! git diff --cached --quiet; then
+                git commit -q -m "trends $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
+                git push -q origin HEAD:trends || { git pull -q --rebase origin trends && git push -q origin HEAD:trends; }
+              fi
+            ) || echo "저장 실패 (다음 회차에 다시 시도)"
+            now=$(date +%s)
+            next=$(( (now / 3600 + 1) * 3600 + 300 ))   # 다음 정시 5분
+            if [ "$next" -gt "$end" ]; then break; fi
+            sleep $(( next - now ))
+          done
 
-      - name: 저장
-        run: |
-          cd store
-          git config user.name "autoblog-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -A
-          if git diff --cached --quiet; then exit 0; fi
-          git commit -q -m "trends $(TZ=Asia/Seoul date +'%Y-%m-%d %H:%M')"
-          git push -q origin trends || { git pull -q --rebase origin trends && git push -q origin trends; }
+      - name: 다음 6시간 기록 켜기
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run trends.yml --repo "${{ github.repository }}" --ref "${{ github.ref_name }}"
