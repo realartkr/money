@@ -18,4 +18,4 @@ echo "run $rid"
 until [ "$(gh api repos/realartkr/money/actions/runs/$rid --jq .status 2>/dev/null)" = "completed" ]; do sleep 10; done
 echo "conclusion $(gh api repos/realartkr/money/actions/runs/$rid --jq .conclusion)"
 jid=$(gh api repos/realartkr/money/actions/runs/$rid/jobs --jq '.jobs[0].id')
-gh api "repos/realartkr/money/actions/jobs/$jid/logs" 2>&1 | grep -E "페이지 발행|발행 완료|발행 실패|오류|실패|\[blogger\]|승인된" | cut -c30-
+gh api "repos/realartkr/money/actions/jobs/$jid/logs" 2>&1 | grep -E "페이지 발행|발행 완료|발행 실패|수정 완료|수정 실패|오류|실패|\[blogger\]|승인된" | cut -c30-

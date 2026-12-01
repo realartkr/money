@@ -73,6 +73,11 @@ class WordPressPublisher:
         post = self._check(self.http.post("/posts", json=payload), "글 발행")
         return {"url": post.get("link", ""), "remote_id": post.get("id")}
 
+    def update(self, remote_id: str, draft: Draft, body_html: str) -> dict:
+        payload = {"title": draft.title, "content": body_html, "excerpt": str(draft.meta.get("meta_description", ""))}
+        post = self._check(self.http.post(f"/posts/{remote_id}", json=payload), "글 수정")
+        return {"url": post.get("link", ""), "remote_id": post.get("id", remote_id)}
+
     def upsert_page(self, title: str, content_html: str, page_id: str | None = None, slug: str = "") -> dict:
         payload = {"title": title, "content": content_html, "status": "publish"}
         path = f"/pages/{page_id}" if page_id else "/pages"

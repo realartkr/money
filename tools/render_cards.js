@@ -1,0 +1,220 @@
+// 글에 넣을 그림(인포그래픽 카드)을 PNG 로 만든다.
+//
+//   node tools/render_cards.js assets/posts/t0001/cards.json
+//
+// cards.json 과 같은 폴더에 PNG 가 생긴다. 카드 종류:
+//   cover     : 표지 (게시판 표시, 큰 제목, 부제)            → 블로그 목록 썸네일로도 쓰인다
+//   stats     : 핵심 숫자 2~4개
+//   columns   : 세로 막대그래프 (한 계열, 값 라벨)
+//   hbars     : 가로 막대그래프 (항목별 비교)
+//   steps     : 단계별 방법 (번호 + 제목 + 설명)
+//   checklist : 확인할 점 목록
+//   table     : 간단한 표 (head + rows)
+// 모든 숫자·문구는 cards.json 에 사람이 적는다 (그림이 내용을 지어내지 않는다).
+// 글꼴: Pretendard (OFL). 없으면 npm 에서 받아 ~/.fonts 에 설치한다.
+
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { execSync } = require('child_process');
+const { chromium } = require('playwright');
+
+const W = 1200;
+const C = {
+  ink: '#191c22', sub: '#5b6270', faint: '#8a919e', line: '#e3e7ee', bg: '#ffffff', panel: '#f4f7fb',
+  brand: '#1659b8', brandDark: '#0c3f8a', accent: '#5fe0d2', bar: '#257de0', barSoft: '#9dc8f7',
+};
+
+function ensureFont() {
+  try {
+    if (execSync('fc-list', { encoding: 'utf8' }).includes('Pretendard')) return;
+  } catch (e) { /* fc-list 없음 → 설치 시도 */ }
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'font-'));
+  execSync('npm pack pretendard@1.3.9 --silent', { cwd: tmp, stdio: 'ignore' });
+  execSync('tar xzf pretendard-1.3.9.tgz', { cwd: tmp });
+  const dir = path.join(os.homedir(), '.fonts');
+  fs.mkdirSync(dir, { recursive: true });
+  for (const w of ['Regular', 'Medium', 'SemiBold', 'Bold', 'ExtraBold']) {
+    fs.copyFileSync(path.join(tmp, 'package/dist/public/static', `Pretendard-${w}.otf`), path.join(dir, `Pretendard-${w}.otf`));
+  }
+  execSync('fc-cache -f', { stdio: 'ignore' });
+}
+
+const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// **강조** 만 허용, 줄바꿈은 \n
+const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
+
+const BASE = `
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { width: ${W}px; font-family: Pretendard, sans-serif; color: ${C.ink}; background: ${C.bg};
+       -webkit-font-smoothing: antialiased; word-break: keep-all; }
+.card { width: ${W}px; padding: 64px 72px 52px; background: ${C.bg}; position: relative; }
+.card::before { content: ''; position: absolute; left: 0; top: 0; right: 0; height: 10px; background: ${C.brand}; }
+.kicker { font-size: 26px; font-weight: 700; color: ${C.brand}; letter-spacing: -0.2px; margin-bottom: 14px; }
+h2 { font-size: 50px; font-weight: 800; letter-spacing: -1.2px; line-height: 1.25; }
+.lead { font-size: 30px; color: ${C.sub}; margin-top: 16px; line-height: 1.5; letter-spacing: -0.4px; }
+.foot { display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; margin-top: 44px;
+        padding-top: 22px; border-top: 2px solid ${C.line}; font-size: 22px; color: ${C.faint}; line-height: 1.45; }
+.foot .site { font-weight: 700; color: ${C.sub}; white-space: nowrap; }
+b { font-weight: 800; color: ${C.brandDark}; }
+`;
+
+function foot(card) {
+  return `<div class="foot"><div>${card.source ? '출처: ' + rich(card.source) : ''}</div><div class="site">생활 정보 노트</div></div>`;
+}
+
+function head(card) {
+  return `${card.kicker ? `<div class="kicker">${esc(card.kicker)}</div>` : ''}<h2>${rich(card.title)}</h2>${card.lead ? `<p class="lead">${rich(card.lead)}</p>` : ''}`;
+}
+
+const T = {
+  cover(c) {
+    return `<style>
+      .cover { width: ${W}px; height: 630px; padding: 70px 80px; color: #fff; position: relative; overflow: hidden;
+               background: linear-gradient(135deg, ${C.brand} 0%, ${C.brandDark} 100%); display: flex; flex-direction: column; }
+      .cover .tag { align-self: flex-start; font-size: 28px; font-weight: 700; padding: 10px 24px; border-radius: 999px;
+                    background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.35); }
+      .cover h1 { margin-top: auto; font-size: ${c.size || 76}px; font-weight: 800; line-height: 1.2; letter-spacing: -2px; }
+      .cover h1 em { font-style: normal; color: ${C.accent}; }
+      .cover .bar { width: 120px; height: 10px; border-radius: 5px; background: ${C.accent}; margin: 30px 0 24px; }
+      .cover .sub { font-size: 32px; font-weight: 500; opacity: .92; letter-spacing: -0.5px; line-height: 1.45; }
+      .cover .site { position: absolute; right: 80px; top: 76px; font-size: 24px; font-weight: 700; opacity: .8; }
+      .cover .ring { position: absolute; right: -120px; bottom: -160px; width: 520px; height: 520px; border-radius: 50%;
+                     border: 70px solid rgba(255,255,255,.07); }
+    </style>
+    <div class="cover"><div class="ring"></div><div class="site">생활 정보 노트</div>
+      <div class="tag">${esc(c.tag)}</div>
+      <h1>${esc(c.title).replace(/\[\[(.+?)\]\]/g, '<em>$1</em>').replace(/\n/g, '<br>')}</h1>
+      <div class="bar"></div><div class="sub">${rich(c.sub)}</div></div>`;
+  },
+
+  stats(c) {
+    const n = c.items.length;
+    const cols = n === 4 ? 2 : n;
+    return `<style>
+      .grid { display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 22px; margin-top: 40px; }
+      .tile { background: ${C.panel}; border-radius: 20px; padding: 34px 34px 30px; }
+      .tile .l { font-size: 27px; font-weight: 600; color: ${C.sub}; letter-spacing: -0.4px; }
+      .tile .v { font-size: ${cols >= 3 ? 56 : 66}px; font-weight: 800; letter-spacing: -1.5px; margin-top: 10px; color: ${C.ink}; }
+      .tile .v small { font-size: .5em; font-weight: 700; margin-left: 4px; color: ${C.sub}; letter-spacing: 0; }
+      .tile .n { font-size: 24px; color: ${C.sub}; margin-top: 10px; line-height: 1.45; }
+      .tile.hl { background: ${C.brand}; } .tile.hl .l, .tile.hl .n, .tile.hl .v small { color: rgba(255,255,255,.85); }
+      .tile.hl .v { color: #fff; }
+    </style>
+    <div class="card">${head(c)}<div class="grid">${c.items.map((t, i) => `
+      <div class="tile${i === (c.highlight ?? 0) ? ' hl' : ''}"><div class="l">${esc(t.label)}</div>
+      <div class="v">${esc(t.value)}${t.unit ? `<small>${esc(t.unit)}</small>` : ''}</div>
+      ${t.note ? `<div class="n">${rich(t.note)}</div>` : ''}</div>`).join('')}</div>${foot(c)}</div>`;
+  },
+
+  columns(c) {
+    const max = Math.max(...c.items.map(t => t.value));
+    const H = 330;
+    const hl = c.highlight ?? c.items.length - 1;
+    return `<style>
+      .plot { display: flex; align-items: flex-end; justify-content: space-around; height: ${H + 70}px; margin-top: 40px;
+              border-bottom: 3px solid ${C.ink}; padding: 0 20px; }
+      .col { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; width: 180px; }
+      .col .v { font-size: 34px; font-weight: 800; letter-spacing: -0.8px; margin-bottom: 12px; color: ${C.ink}; }
+      .col .v.dim { color: ${C.sub}; font-weight: 700; }
+      .col .b { width: 96px; border-radius: 10px 10px 0 0; background: ${C.barSoft}; }
+      .col .b.hl { background: ${C.bar}; }
+      .labels { display: flex; justify-content: space-around; padding: 16px 20px 0; }
+      .labels div { width: 180px; text-align: center; font-size: 27px; font-weight: 600; color: ${C.sub}; }
+      .labels div.hl { color: ${C.ink}; font-weight: 800; }
+      .unit { font-size: 22px; color: ${C.faint}; text-align: right; margin-top: 18px; }
+    </style>
+    <div class="card">${head(c)}
+      <div class="plot">${c.items.map((t, i) => `<div class="col"><div class="v${i === hl ? '' : ' dim'}">${esc(t.display ?? t.value.toLocaleString('ko-KR'))}</div>
+        <div class="b${i === hl ? ' hl' : ''}" style="height:${Math.max(6, Math.round((t.value / max) * H))}px"></div></div>`).join('')}</div>
+      <div class="labels">${c.items.map((t, i) => `<div class="${i === hl ? 'hl' : ''}">${esc(t.label)}</div>`).join('')}</div>
+      ${c.unit ? `<div class="unit">단위: ${esc(c.unit)}</div>` : ''}${foot(c)}</div>`;
+  },
+
+  hbars(c) {
+    const max = Math.max(...c.items.map(t => t.value));
+    const hl = c.highlight ?? 0;
+    return `<style>
+      .rows { margin-top: 40px; display: flex; flex-direction: column; gap: 30px; }
+      .row { display: grid; grid-template-columns: 250px 1fr; align-items: center; gap: 24px; }
+      .row .l { font-size: 30px; font-weight: 700; letter-spacing: -0.5px; line-height: 1.3; }
+      .row .l small { display: block; font-size: 22px; font-weight: 500; color: ${C.sub}; margin-top: 4px; }
+      .track { display: flex; align-items: center; gap: 18px; }
+      .track .b { height: 46px; border-radius: 0 10px 10px 0; background: ${C.barSoft}; }
+      .track .b.hl { background: ${C.bar}; }
+      .track .v { font-size: 34px; font-weight: 800; white-space: nowrap; letter-spacing: -0.6px; }
+    </style>
+    <div class="card">${head(c)}<div class="rows">${c.items.map((t, i) => `
+      <div class="row"><div class="l">${esc(t.label)}${t.note ? `<small>${esc(t.note)}</small>` : ''}</div>
+      <div class="track"><div class="b${i === hl ? ' hl' : ''}" style="width:${Math.max(8, Math.round((t.value / max) * 560))}px"></div>
+      <div class="v">${esc(t.display ?? t.value.toLocaleString('ko-KR'))}</div></div></div>`).join('')}</div>${foot(c)}</div>`;
+  },
+
+  steps(c) {
+    return `<style>
+      .steps { margin-top: 40px; display: flex; flex-direction: column; gap: 18px; }
+      .step { display: grid; grid-template-columns: 76px 1fr; gap: 26px; align-items: start; background: ${C.panel};
+              border-radius: 20px; padding: 28px 34px; }
+      .step .num { width: 76px; height: 76px; border-radius: 50%; background: ${C.brand}; color: #fff; font-size: 38px;
+                   font-weight: 800; display: flex; align-items: center; justify-content: center; }
+      .step .t { font-size: 34px; font-weight: 800; letter-spacing: -0.7px; line-height: 1.3; padding-top: 4px; }
+      .step .d { font-size: 27px; color: ${C.sub}; margin-top: 8px; line-height: 1.5; letter-spacing: -0.3px; }
+    </style>
+    <div class="card">${head(c)}<div class="steps">${c.items.map((s, i) => `
+      <div class="step"><div class="num">${i + 1}</div><div><div class="t">${rich(s.title)}</div>
+      ${s.text ? `<div class="d">${rich(s.text)}</div>` : ''}</div></div>`).join('')}</div>${foot(c)}</div>`;
+  },
+
+  checklist(c) {
+    return `<style>
+      .checks { margin-top: 36px; display: flex; flex-direction: column; gap: 0; }
+      .chk { display: grid; grid-template-columns: 54px 1fr; gap: 22px; padding: 24px 0; border-bottom: 2px solid ${C.line}; }
+      .chk:last-child { border-bottom: 0; }
+      .chk .ic { width: 54px; height: 54px; border-radius: 14px; background: ${C.brand}; position: relative; }
+      .chk .ic::after { content: ''; position: absolute; left: 19px; top: 10px; width: 13px; height: 25px;
+                        border: solid #fff; border-width: 0 6px 6px 0; transform: rotate(45deg); }
+      .chk .t { font-size: 31px; line-height: 1.5; letter-spacing: -0.4px; padding-top: 4px; }
+    </style>
+    <div class="card">${head(c)}<div class="checks">${c.items.map(t => `
+      <div class="chk"><div class="ic"></div><div class="t">${rich(t)}</div></div>`).join('')}</div>${foot(c)}</div>`;
+  },
+
+  table(c) {
+    return `<style>
+      table { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 29px; }
+      th { background: ${C.brand}; color: #fff; font-weight: 700; padding: 20px 18px; text-align: center; }
+      th:first-child { border-radius: 14px 0 0 0; } th:last-child { border-radius: 0 14px 0 0; }
+      td { padding: 20px 18px; border-bottom: 2px solid ${C.line}; text-align: center; letter-spacing: -0.3px; }
+      td:first-child { font-weight: 700; text-align: left; }
+      tr:nth-child(even) td { background: ${C.panel}; }
+      tr.hl td { font-weight: 800; color: ${C.brandDark}; }
+    </style>
+    <div class="card">${head(c)}<table><thead><tr>${c.head.map(h => `<th>${esc(h)}</th>`).join('')}</tr></thead>
+      <tbody>${c.rows.map((r, i) => `<tr class="${i === c.highlight ? 'hl' : ''}">${r.map(x => `<td>${rich(x)}</td>`).join('')}</tr>`).join('')}</tbody></table>${foot(c)}</div>`;
+  },
+};
+
+(async () => {
+  const specPath = process.argv[2];
+  if (!specPath) { console.error('사용법: node tools/render_cards.js <cards.json> [파일이름만]'); process.exit(1); }
+  const only = process.argv[3];
+  const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
+  const outDir = path.dirname(specPath);
+  ensureFont();
+  const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
+  const browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
+  const page = await browser.newPage({ viewport: { width: W, height: 800 }, deviceScaleFactor: 1 });
+  for (const card of spec.cards) {
+    if (only && card.file !== only) continue;
+    const make = T[card.type];
+    if (!make) throw new Error(`모르는 카드 종류: ${card.type}`);
+    await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${BASE}</style></head><body>${make(card)}</body></html>`);
+    await page.evaluate(() => document.fonts.ready);
+    const el = await page.$('body > div:last-of-type');
+    const out = path.join(outDir, card.file);
+    // 그라데이션 표지는 PNG 가 무거워서 .jpg 로 저장할 수 있다
+    await el.screenshot(/\.jpe?g$/i.test(out) ? { path: out, type: 'jpeg', quality: 90 } : { path: out });
+    console.log(out, fs.statSync(out).size.toLocaleString(), 'bytes');
+  }
+  await browser.close();
+})().catch(e => { console.error(e.message); process.exit(1); });

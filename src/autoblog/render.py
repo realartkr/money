@@ -24,10 +24,39 @@ def ensure_disclosure(body: str, disclosure: str, affiliate_urls: list[str]) -> 
 
 
 _A_TAG = re.compile(r'<a href="([^"]+)"([^>]*)>')
+_IMG_TAG = re.compile(r"<img\b([^>]*?)\s*/?>")
+_ATTR = re.compile(r'(\w+)="([^"]*)"')
+IMG_STYLE = "display:block;max-width:100%;height:auto;margin:24px auto;border-radius:12px"
 
 
-def to_html(body: str, affiliate_urls: list[str], site_url: str = "") -> str:
+def _fix_images(out: str, image_resolver) -> str:
+    """그림에 주소(상대 경로 → CDN)·크기·지연 로딩·반응형 스타일을 붙인다."""
+    first = True
+
+    def fix(m: re.Match) -> str:
+        nonlocal first
+        attrs = dict(_ATTR.findall(m.group(1)))
+        src = html.unescape(attrs.get("src", ""))
+        size = None
+        if image_resolver is not None:
+            src, size = image_resolver(src)
+        parts = [f'src="{html.escape(src, quote=True)}"', f'alt="{attrs.get("alt", "")}"']
+        if size:
+            parts.append(f'width="{size[0]}" height="{size[1]}"')
+        if not first:
+            parts.append('loading="lazy"')  # 첫 그림(표지)은 바로, 나머지는 스크롤할 때 불러온다
+        first = False
+        parts.append('decoding="async"')
+        parts.append(f'style="{IMG_STYLE}"')
+        return "<img " + " ".join(parts) + ">"
+
+    return _IMG_TAG.sub(fix, out)
+
+
+def to_html(body: str, affiliate_urls: list[str], site_url: str = "", image_resolver=None) -> str:
+    """image_resolver(src) -> (주소, (가로, 세로) | None): 초안 속 그림 경로를 블로그용 주소로 바꾼다."""
     out = md.markdown(body, extensions=["extra", "sane_lists"], output_format="html")
+    out = _fix_images(out, image_resolver)
     affiliates = {normalize_url(u) for u in affiliate_urls}
     own = normalize_url(site_url) if site_url else ""
 

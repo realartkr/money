@@ -179,6 +179,23 @@ affiliate:
 
 ---
 
+## 글에 그림 넣기
+
+글마다 표지·핵심 숫자·그래프·단계 안내 같은 그림(인포그래픽)을 직접 만들어 넣습니다. 사진을 퍼오지 않으므로 저작권 걱정이 없습니다.
+
+1. `assets/posts/<글 id>/cards.json` 에 그림 내용(제목, 숫자, 출처)을 적습니다. 종류: `cover`(표지), `stats`(핵심 숫자), `columns`(세로 막대), `hbars`(가로 막대), `steps`(단계), `checklist`(확인할 점), `table`(표)
+2. `node tools/render_cards.js assets/posts/<글 id>/cards.json` → 같은 폴더에 PNG/JPG 가 생깁니다 (글꼴 Pretendard 는 처음 한 번 자동 설치)
+3. 초안 본문에 상대 경로로 넣습니다: `![그림 설명](../assets/posts/m0004/01-cover.jpg)` — GitHub 에서 초안을 열면 그림이 바로 보입니다
+4. 커밋·푸시하고 발행하면, 블로그에는 그 그림이 든 커밋으로 고정한 jsDelivr 주소(`publish.assets_url`)로 들어갑니다. 저장소가 공개라서 무료입니다.
+
+- 첫 그림이 블로그 목록의 썸네일이 됩니다 (표지를 맨 위에)
+- 그림 설명(alt)은 꼭 적으세요. 검색엔진과 화면 낭독기가 읽습니다
+- `autoblog recheck <id>` 로 그림 파일이 실제로 있는지까지 검사합니다
+
+### 이미 올린 글 고치기
+
+초안 파일(`drafts/*.md`)을 고친 뒤 `autoblog update m0001` (여러 개는 `m0001,m0002`). GitHub 에서는 Actions → autoblog → Run workflow 에서 command 를 `update`, only 에 글 id 를 적습니다. 글 주소와 게시 날짜는 그대로 두고 제목·본문·게시판만 바뀝니다.
+
 ## 계산기·연봉표 페이지
 
 검색 유입이 많은 계산기를 블로그 **고정 페이지**로 올립니다. 새 글을 쓸 때 주제와 관련 있으면 Claude가 본문에서 이 페이지로 링크를 겁니다.

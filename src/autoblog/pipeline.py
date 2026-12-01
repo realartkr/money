@@ -11,6 +11,7 @@ from .calc.pages import build_pages
 from .calc.rates import available_years
 from .calc.registry import PageRegistry
 from .config import AffiliateLink, Category, Config
+from .images import ImageResolver, image_issues
 from .llm import LLM, LLMError
 from .publishers import Publisher, PublishError
 from .quality import WARN, check_article, has_errors, normalize_text, similar_title
@@ -303,6 +304,15 @@ def reject(app: App, key: str) -> Draft:
 # ───────────────────────── 4. 발행 ─────────────────────────
 
 
+def render_draft(app: App, draft: Draft) -> tuple[str, str]:
+    """초안 → (고지문을 붙인 마크다운, 블로그용 HTML). 그림은 커밋에 고정한 CDN 주소로 바꾼다."""
+    body = ensure_disclosure(draft.body, app.cfg.affiliate.disclosure, app.affiliate_urls)
+    resolver = None
+    if app.cfg.publish.assets_url:
+        resolver = ImageResolver(app.cfg.root, draft.path.parent, app.cfg.publish.assets_url)
+    return body, to_html(body, app.affiliate_urls, app.cfg.site.url, image_resolver=resolver)
+
+
 def publish_approved(app: App) -> list[Draft]:
     pending = [d for d in app.drafts.all() if d.status == "approved"]
     if not pending:
@@ -311,11 +321,10 @@ def publish_approved(app: App) -> list[Draft]:
     publisher: Publisher = app.publisher_factory()
     done: list[Draft] = []
     for draft in pending:
-        body = ensure_disclosure(draft.body, app.cfg.affiliate.disclosure, app.affiliate_urls)
-        body_html = to_html(body, app.affiliate_urls, app.cfg.site.url)
         try:
+            body, body_html = render_draft(app, draft)
             out = publisher.publish(draft, body_html)
-        except PublishError as e:
+        except (PublishError, ValueError) as e:
             app.say(f"[{draft.id}] 발행 실패: {e}")
             continue
         draft.body = body
@@ -331,6 +340,62 @@ def publish_approved(app: App) -> list[Draft]:
         done.append(draft)
         app.say(f"[{draft.id}] 발행 완료 → {draft.meta['published_url']}")
     return done
+
+
+def update_published(app: App, keys: list[str]) -> list[Draft]:
+    """이미 올린 글을 초안 파일 내용(본문·제목·게시판)으로 고친다. 주소와 게시 날짜는 그대로다."""
+    if not keys:
+        raise ValueError("고칠 글 id 를 적어 주세요 (예: m0001 또는 m0001,m0002).")
+    drafts = [app.drafts.find(k) for k in keys]
+    for d in drafts:
+        if d.status != "published" or not d.meta.get("remote_id"):
+            raise ValueError(f"{d.id} 는 블로그에 올라간 글이 아닙니다 (상태: {d.status}).")
+    publisher: Publisher = app.publisher_factory()
+    done: list[Draft] = []
+    for draft in drafts:
+        try:
+            body, body_html = render_draft(app, draft)
+            out = publisher.update(str(draft.meta["remote_id"]), draft, body_html)
+        except (PublishError, ValueError) as e:
+            app.say(f"[{draft.id}] 수정 실패: {e}")
+            continue
+        draft.body = body
+        draft.meta["updated_at"] = now_kst().isoformat()
+        if out.get("url"):
+            draft.meta["published_url"] = out["url"]
+        draft.save()
+        done.append(draft)
+        app.say(f"[{draft.id}] 수정 완료 → {draft.meta.get('published_url', '')}")
+    return done
+
+
+def recheck(app: App, key: str) -> Draft:
+    """초안 파일을 직접 고친 뒤 품질검사를 다시 돌려 checks 를 새로 적는다."""
+    draft = app.drafts.find(key)
+    cfg = app.cfg
+    sources = [str(u) for u in draft.meta.get("sources") or []]
+    own = [p["url"] for p in app.pages.published()]
+    issues = check_article(
+        title=draft.title,
+        meta_description=str(draft.meta.get("meta_description", "")),
+        body=draft.body,
+        fact_check=list(draft.meta.get("fact_check") or []),
+        min_chars=cfg.content.min_chars,
+        allowed_urls=set(sources) | {l.url for l in cfg.affiliate.links} | set(own),
+        allowed_prefixes=[cfg.site.url, cfg.publish.wordpress.url if cfg.publish.target == "wordpress" else ""],
+        other_titles=[d.title for d in app.drafts.all() if d.path != draft.path],
+    )
+    issues += image_issues(draft.body, draft.path.parent, cfg.root)
+    category = str(draft.meta.get("category", ""))
+    board = next((b for b in cfg.site.board_list() if b.name == category), None)
+    if board is not None and board.careful:
+        issues.append(f"{WARN} '{board.name}' 게시판 글입니다. 금액·자격·기간을 공식 사이트와 대조한 뒤 승인하세요.")
+    draft.meta["checks"] = issues
+    draft.save()
+    app.say(f"[{draft.id}] 검사 {len(issues)}건")
+    for issue in issues:
+        app.say(f"    {issue}")
+    return draft
 
 
 # ───────────────────────── 5. 하루치 자동 실행 ─────────────────────────

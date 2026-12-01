@@ -21,9 +21,9 @@ on:
         description: "실행할 명령"
         type: choice
         default: run
-        options: [run, plan, write, publish, check, pages, unpublish]
+        options: [run, plan, write, publish, update, check, pages, unpublish]
       only:
-        description: "pages: 이 페이지만 올리기 (예: salary-calculator) / unpublish: 내릴 글 id (예: t0001)"
+        description: "pages: 이 페이지만 올리기 (예: salary-calculator) / update: 고칠 글 id (예: m0001,m0002) / unpublish: 내릴 글 id (예: t0001)"
         type: string
         default: ""
 
@@ -63,6 +63,7 @@ jobs:
         run: |
           if [ "$CMD" = "pages" ]; then autoblog pages publish --only "$ONLY"
           elif [ "$CMD" = "unpublish" ]; then autoblog unpublish "$ONLY"
+          elif [ "$CMD" = "update" ]; then autoblog update "$ONLY"
           else autoblog "$CMD"; fi
 
       - name: 결과를 저장소에 저장

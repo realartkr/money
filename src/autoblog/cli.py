@@ -6,6 +6,8 @@
     autoblog approve t0001     초안 승인 (다음 발행 때 올라감)
     autoblog reject t0001      초안 버리기
     autoblog publish           승인된 초안 발행
+    autoblog update m0001      이미 올린 글을 초안 파일 내용으로 고치기 (쉼표로 여러 개)
+    autoblog recheck m0004     직접 고친 초안의 품질검사 다시 하기
     autoblog run               하루치 자동 실행 (발행 → 기획 → 작성)
     autoblog usage             이번 달 API 사용액
     autoblog check             발행처 연결 확인 (글은 올리지 않음)
@@ -108,6 +110,10 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("reject", help="초안 버리기")
     p.add_argument("id")
     sub.add_parser("publish", help="승인된 초안 발행")
+    p = sub.add_parser("update", help="올린 글을 초안 파일 내용으로 고치기")
+    p.add_argument("ids", help="글 id (쉼표로 여러 개, 예: m0001,m0002)")
+    p = sub.add_parser("recheck", help="초안 품질검사 다시 하기")
+    p.add_argument("id")
     p = sub.add_parser("unpublish", help="올린 글 내리기")
     p.add_argument("id", help="글 id (예: t0001)")
     sub.add_parser("run", help="하루치 자동 실행")
@@ -135,6 +141,10 @@ def main(argv: list[str] | None = None) -> int:
             print(f"{d.id} 버림: {d.title}")
         elif args.cmd == "unpublish":
             pipeline.unpublish(app, args.id)
+        elif args.cmd == "update":
+            pipeline.update_published(app, [x.strip() for x in args.ids.split(",") if x.strip()])
+        elif args.cmd == "recheck":
+            pipeline.recheck(app, args.id)
         elif args.cmd == "publish":
             pipeline.publish_approved(app)
         elif args.cmd == "run":

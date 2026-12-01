@@ -95,6 +95,8 @@ class PublishConfig:
     auto_publish: bool = False
     wordpress: WordPressConfig = field(default_factory=WordPressConfig)
     blogger: BloggerConfig = field(default_factory=BloggerConfig)
+    # 글 속 그림 주소: {sha}=그림이 든 커밋, {path}=저장소 안 경로 (공개 저장소 + jsDelivr CDN)
+    assets_url: str = ""
 
 
 @dataclass

@@ -128,6 +128,16 @@ class BloggerPublisher:
         url = post.get("url") or f"https://www.blogger.com/blog/post/edit/{blog_id}/{post.get('id')}"
         return {"url": url, "remote_id": post.get("id")}
 
+    def update(self, remote_id: str, draft: Draft, body_html: str) -> dict:
+        """올린 글의 제목·본문·게시판만 고친다 (PATCH: 주소·게시 날짜·댓글은 그대로)."""
+        blog_id = self.blog()["id"]
+        post = self._api(
+            "PATCH",
+            f"/blogs/{blog_id}/posts/{remote_id}",
+            json={"title": draft.title, "content": body_html, "labels": self.labels_for(draft)},
+        )
+        return {"url": post.get("url", ""), "remote_id": post.get("id", remote_id)}
+
     def upsert_page(self, title: str, content_html: str, page_id: str | None = None, slug: str = "") -> dict:
         """고정 페이지(계산기 등)를 만들거나 고친다.
 

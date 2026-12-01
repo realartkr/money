@@ -65,6 +65,8 @@ publish:
   # true면 품질검사를 통과한 글을 사람 검토 없이 바로 발행합니다.
   # 블로거/워드프레스 status를 draft로 두고 true로 켜면 "블로그 임시글함에서 검토"하는 방식이 됩니다.
   auto_publish: false
+  # 글 속 그림(assets/posts/...)을 블로그에 넣을 때 쓰는 주소. 저장소가 공개라서 jsDelivr CDN 으로 무료로 보여줍니다.
+  assets_url: "https://cdn.jsdelivr.net/gh/realartkr/money@{sha}/{path}"
   blogger:
     blog_url: "https://realartstock.blogspot.com"
     status: publish                        # publish(바로 공개) | draft(임시글로 올리기)

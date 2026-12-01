@@ -28,6 +28,9 @@ class HtmlExportPublisher:
         path.write_text(page, encoding="utf-8")
         return {"url": str(path), "remote_id": None}
 
+    def update(self, remote_id: str, draft: Draft, body_html: str) -> dict:
+        return self.publish(draft, body_html)  # 파일을 새로 써서 다시 붙여넣는다
+
     def upsert_page(self, title: str, content_html: str, page_id: str | None = None, slug: str = "") -> dict:
         # 붙여넣기용 파일만 만든다 (네이버는 스크립트를 지워서 계산기는 동작하지 않고, 표는 그대로 보입니다)
         return {"url": "", "remote_id": None}
