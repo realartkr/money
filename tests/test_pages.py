@@ -157,3 +157,15 @@ def test_resources_page_lists_calculators_and_boards(make_app, project):
     html = (project / "pages" / "resources.html").read_text(encoding="utf-8")
     assert html.count('class="abc-card"') == 4
     assert "/search/label/%EC%A0%95%EB%B6%80%EC%A7%80%EC%9B%90%C2%B7%EC%84%B8%EA%B8%88" in html  # 정부지원·세금
+
+
+def test_page_scripts_are_ascii_only():
+    """블로거가 스크립트 속 기호(·, −)를 &#183; 로 바꿔 화면에 그대로 보이던 문제 방지."""
+    import re
+
+    from autoblog.calc.pages import _js_ascii, build_pages
+
+    for page in build_pages():
+        for script in re.findall(r"<script[^>]*>(.*?)</script>", page.html, flags=re.DOTALL):
+            assert script.isascii(), page.slug
+    assert _js_ascii('a="상·하한 − 😀"') == 'a="\\uc0c1\\u00b7\\ud558\\ud55c \\u2212 \\ud83d\\ude00"'

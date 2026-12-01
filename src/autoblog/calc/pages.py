@@ -745,6 +745,31 @@ CG_UI_JS = """
 """
 
 
+def _js_ascii(js: str) -> str:
+    """스크립트 속 한글·기호를 \\uXXXX 로 바꾼다.
+
+    블로거는 저장할 때 '·', '−' 같은 기호를 &#183; 처럼 HTML 문자 참조로 바꾸는데, <script> 안에서는
+    이것이 풀리지 않아 화면에 '&#183;' 이 그대로 보인다. 자바스크립트 문자열·정규식은 \\u 이스케이프를
+    똑같이 해석하므로 ASCII 로만 쓰면 블로거가 건드릴 것이 없다.
+    """
+    out = []
+    for ch in js:
+        code = ord(ch)
+        if code < 128:
+            out.append(ch)
+        elif code <= 0xFFFF:
+            out.append(f"\\u{code:04x}")
+        else:  # 이모지 등은 UTF-16 대리쌍으로
+            code -= 0x10000
+            out.append(f"\\u{0xD800 + (code >> 10):04x}\\u{0xDC00 + (code & 0x3FF):04x}")
+    return "".join(out)
+
+
+def _ascii_scripts(html: str) -> str:
+    return re.sub(r"(<script[^>]*>)(.*?)(</script>)", lambda m: m.group(1) + _js_ascii(m.group(2)) + m.group(3),
+                  html, flags=re.DOTALL)
+
+
 def _compact(body: str) -> str:
     """HTML 태그 사이 줄바꿈을 없앤다 (블로거의 자동 <br> 변환 대비).
 
@@ -753,6 +778,7 @@ def _compact(body: str) -> str:
     '앞에 다른 내용이 있는 줄'에는 ::first-letter 가 생기지 않음).
     """
     body = re.sub(r">\s*\n\s*<", "><", body).replace("\n", " ")
+    body = _ascii_scripts(body)
     return re.sub(r"(</style>\s*<p>)", r'\1<span class="abc-nd" aria-hidden="true"></span>', body, count=1)
 
 
