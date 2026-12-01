@@ -66,6 +66,8 @@ class AffiliateLink:
     url: str = ""
     keywords: list[str] = field(default_factory=list)
     note: str = ""
+    # (선택) 쿠팡 파트너스가 주는 상품 사진 배너(iframe)의 주소. 본문에 배너를 넣을 때 허용 링크로 인정한다
+    banner: str = ""
 
 
 @dataclass

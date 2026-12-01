@@ -37,7 +37,7 @@ class App:
 
     @property
     def affiliate_urls(self) -> list[str]:
-        return [link.url for link in self.cfg.affiliate.links]
+        return [u for link in self.cfg.affiliate.links for u in (link.url, link.banner) if u]
 
 
 def _today() -> str:
@@ -181,7 +181,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
         body=body,
         fact_check=art["fact_check"],
         min_chars=cfg.content.min_chars,
-        allowed_urls={s["url"] for s in sources} | {l.url for l in cfg.affiliate.links} | {p["url"] for p in own_pages},
+        allowed_urls={s["url"] for s in sources} | set(app.affiliate_urls) | {p["url"] for p in own_pages},
         allowed_prefixes=[cfg.site.url, cfg.publish.wordpress.url if cfg.publish.target == "wordpress" else ""],
         other_titles=other_titles,
     )
@@ -381,7 +381,7 @@ def recheck(app: App, key: str) -> Draft:
         body=draft.body,
         fact_check=list(draft.meta.get("fact_check") or []),
         min_chars=cfg.content.min_chars,
-        allowed_urls=set(sources) | {l.url for l in cfg.affiliate.links} | set(own),
+        allowed_urls=set(sources) | set(app.affiliate_urls) | set(own),
         allowed_prefixes=[cfg.site.url, cfg.publish.wordpress.url if cfg.publish.target == "wordpress" else ""],
         other_titles=[d.title for d in app.drafts.all() if d.path != draft.path],
     )
