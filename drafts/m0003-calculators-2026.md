@@ -13,7 +13,8 @@ tags:
 - 계산기
 created_at: '2026-11-30T23:40:00+09:00'
 model: 직접 작성
-checks: []
+checks:
+- '[오류] 본문이 짧습니다: 1317자 (최소 2500자)'
 fact_check: []
 sources:
 - https://www.law.go.kr
@@ -23,6 +24,8 @@ published_url: https://realartstock.blogspot.com/2026/11/calculators-2026.html
 remote_id: '513900602229192095'
 ---
 
+![2026년 계산기 모음: 연봉 실수령액, 연말정산, 주택 양도소득세](../assets/posts/m0003/01-cover.jpg)
+
 이 블로그에서 만든 계산기를 한곳에 모았습니다. 모두 2026년 현행 법령 원문의 숫자로 계산하고, 입력한 금액은 내 브라우저 안에서만 계산되어 어디에도 저장되지 않습니다.
 
 ## 연봉 실수령액 계산기
@@ -31,11 +34,15 @@ remote_id: '513900602229192095'
 
 👉 [연봉 실수령액 계산기 바로가기](https://realartstock.blogspot.com/p/salary-calculator.html)
 
+![연봉 실수령액 계산기 실제 화면: 연봉 4,000만 원 입력 시 월 실수령액 2,935,813원과 공제 내역](../assets/posts/m0003/03-salary-shot.png)
+
 ## 2026년 연봉 실수령액 표
 
 연봉 1,000만 원부터 2억 원까지 100만 원 단위로 실수령액과 공제 내역을 정리했습니다. 표 맨 위 검색창에 연봉을 넣으면 그 줄로, **내 월급(실수령액)**을 넣으면 그만큼 받으려면 연봉이 얼마인지 찾아 줍니다. 화면을 내려도 검색창과 머리줄이 고정되어 보기 편합니다.
 
 👉 [2026년 연봉 실수령액 표 보기](https://realartstock.blogspot.com/p/salary-table-2026.html)
+
+![2026년 연봉 실수령액 표 실제 화면: 검색창과 고정 머리줄](../assets/posts/m0003/04-table-shot.png)
 
 ## 2026년 귀속 연말정산 계산기
 
@@ -43,13 +50,19 @@ remote_id: '513900602229192095'
 
 👉 [연말정산 계산기 바로가기](https://realartstock.blogspot.com/p/yearend-calculator-2026.html)
 
+![연말정산 계산기 실제 화면](../assets/posts/m0003/05-yearend-shot.png)
+
 ## 주택 양도소득세 계산기
 
 1세대 1주택 비과세(양도가액 12억 원 기준), 장기보유특별공제(최대 80%), 2년 미만 단기 세율, 조정대상지역 다주택 중과까지 반영합니다. 다주택자 중과 유예는 **2026년 5월 9일**에 끝났기 때문에, 조정대상지역 주택을 파는 다주택자라면 꼭 미리 계산해 보세요.
 
 👉 [양도소득세 계산기 바로가기](https://realartstock.blogspot.com/p/capital-gains-calculator-2026.html)
 
+![주택 양도소득세 계산기 실제 화면](../assets/posts/m0003/06-cg-shot.png)
+
 ## 계산 기준
+
+![2026년 4대보험 근로자 부담 요율: 국민연금 4.75%, 건강보험 3.595%, 고용보험 0.9%](../assets/posts/m0003/02-rates.png)
 
 | 항목 | 2026년 기준 | 근거 |
 |---|---|---|

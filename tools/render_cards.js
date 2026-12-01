@@ -10,6 +10,7 @@
 //   steps     : 단계별 방법 (번호 + 제목 + 설명)
 //   checklist : 확인할 점 목록
 //   table     : 간단한 표 (head + rows)
+//   shots     : 실제 화면 사진 1~2장 나란히 (items: [{src: 'raw/파일.png', label: '입력'}], src 는 cards.json 기준 경로)
 // 모든 숫자·문구는 cards.json 에 사람이 적는다 (그림이 내용을 지어내지 않는다).
 // 글꼴: Pretendard (OFL). 없으면 npm 에서 받아 ~/.fonts 에 설치한다.
 
@@ -69,7 +70,31 @@ function head(card) {
   return `${card.kicker ? `<div class="kicker">${esc(card.kicker)}</div>` : ''}<h2>${rich(card.title)}</h2>${card.lead ? `<p class="lead">${rich(card.lead)}</p>` : ''}`;
 }
 
+let SPEC_DIR = '.';
+const dataUri = src => {
+  const buf = fs.readFileSync(path.resolve(SPEC_DIR, src));
+  return `data:image/${/\.jpe?g$/i.test(src) ? 'jpeg' : 'png'};base64,${buf.toString('base64')}`;
+};
+
 const T = {
+  shots(c) {
+    const n = c.items.length;
+    return `<style>
+      .shots { display: grid; grid-template-columns: ${n === 1 ? 'minmax(0, 600px)' : `repeat(${n}, 1fr)`}; justify-content: center; gap: 32px; margin-top: 36px; align-items: start; }
+      .shot .cap { display: flex; align-items: center; gap: 12px; font-size: 28px; font-weight: 800; margin-bottom: 16px; letter-spacing: -0.5px; }
+      .shot .cap span { display: inline-flex; width: 44px; height: 44px; border-radius: 50%; background: ${C.brand}; color: #fff;
+                        font-size: 24px; align-items: center; justify-content: center; }
+      .shot .frame { border: 3px solid ${C.line}; border-radius: 26px; overflow: hidden; background: #fff;
+                     box-shadow: 0 10px 30px rgba(20, 40, 80, .10); max-height: ${c.maxHeight || 760}px; }
+      .shot img { display: block; width: 100%; }
+      .shot .n { font-size: 24px; color: ${C.sub}; margin-top: 14px; line-height: 1.45; }
+    </style>
+    <div class="card">${head(c)}<div class="shots">${c.items.map((t, i) => `
+      <div class="shot"><div class="cap">${n > 1 ? `<span>${i + 1}</span>` : ''}${esc(t.label)}</div>
+      <div class="frame"><img src="${dataUri(t.src)}"></div>${t.note ? `<div class="n">${rich(t.note)}</div>` : ''}</div>`).join('')}
+    </div>${foot(c)}</div>`;
+  },
+
   cover(c) {
     return `<style>
       .cover { width: ${W}px; height: 630px; padding: 70px 80px; color: #fff; position: relative; overflow: hidden;
@@ -203,6 +228,7 @@ const T = {
   const only = process.argv[3];
   const spec = JSON.parse(fs.readFileSync(specPath, 'utf8'));
   const outDir = path.dirname(specPath);
+  SPEC_DIR = outDir;
   ensureFont();
   const proxy = process.env.HTTPS_PROXY || process.env.https_proxy;
   const browser = await chromium.launch(proxy ? { proxy: { server: proxy } } : {});
