@@ -50,12 +50,12 @@ affiliate:
   # 링크가 들어간 글에는 아래 고지문이 맨 위에 자동으로 붙습니다(공정위 지침상 필수).
   disclosure: "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
   links:
-    - name: "에너자이저 납작플러그 과부하차단 고용량 개별스위치 멀티탭 4구 16A 2m"
-      url: "https://link.coupang.com/a/i7X6zg7G6m"
-      keywords: [멀티탭, 콘센트, 납작플러그, 과부하차단, 개별스위치, 대기전력, 전기히터]
-      note: "4구, 구별 개별 스위치, 과부하 차단, 정격 16A, 납작플러그, 전선 2m (상품명 기준)"
+    - name: "필립스 고용량 멀티탭 8구 파워타워탭 납작멀티탭 USB C타입 A타입 3포트 CHP5910WB 3m"
+      url: "https://link.coupang.com/a/i7YbdsNjzg"
+      keywords: [멀티탭, 콘센트, 납작플러그, USB 충전, 파워타워, 전기히터]
+      note: "8구 타워형, 납작플러그, USB-C·USB-A 합계 3포트, 전선 3m, 모델 CHP5910WB (상품명 기준)"
       extra_urls:   # 파트너스 사진 배너 이미지
-        - "https://img3a.coupangcdn.com/image/affiliate/banner/5f896658443fea30dcad68316b16d3ab@2x.jpg"
+        - "https://image13.coupangcdn.com/image/affiliate/banner/e730006a4d05d7d773fd550e3d0308e9@2x.jpg"
   # 예시:
   # links:
   #   - name: "멀티탭 (개별 스위치)"

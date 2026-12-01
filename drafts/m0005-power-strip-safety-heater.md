@@ -12,7 +12,7 @@ tags:
 - 전기히터
 - 겨울철 화재 예방
 - 납작플러그
-- 과부하 차단 멀티탭
+- USB 멀티탭
 created_at: '2026-12-01T20:40:00+09:00'
 model: 직접 작성
 checks: []
@@ -114,26 +114,26 @@ updated_at: '2026-12-01T21:01:12+09:00'
 
 ## 이런 멀티탭도 있습니다
 
-위 기준에 맞춰 고른 제품으로 [에너자이저 납작플러그 과부하차단 고용량 개별스위치 멀티탭 4구 16A 2m](https://link.coupang.com/a/i7X6zg7G6m)가 있습니다.
+위 기준 가운데 **납작플러그**와 **USB 포트**를 갖춘 제품으로 [필립스 고용량 멀티탭 8구 파워타워탭 납작멀티탭 USB C타입 A타입 3포트 (CHP5910WB, 3m)](https://link.coupang.com/a/i7YbdsNjzg)가 있습니다.
 
-<div style="text-align:center;margin:20px 0"><a href="https://link.coupang.com/a/i7X6zg7G6m" target="_blank" referrerpolicy="unsafe-url"><img src="https://img3a.coupangcdn.com/image/affiliate/banner/5f896658443fea30dcad68316b16d3ab@2x.jpg" alt="에너자이저 납작플러그 과부하차단 고용량 개별스위치 멀티탭 4구 16A, 화이트, 1개, 2m" width="120" height="240"></a></div>
+<div style="text-align:center;margin:20px 0"><a href="https://link.coupang.com/a/i7YbdsNjzg" target="_blank" referrerpolicy="unsafe-url"><img src="https://image13.coupangcdn.com/image/affiliate/banner/e730006a4d05d7d773fd550e3d0308e9@2x.jpg" alt="필립스 고용량 멀티탭 8구 파워타워탭 납작멀티탭 USB C타입 A타입 3포트, 화이트 CHP5910WB, 1개, 3m" width="120" height="240"></a></div>
 
 상품명에 적힌 사양으로 위 기준과 맞춰 보면 다음과 같습니다.
 
 | 기준 | 이 제품 |
 |---|---|
-| 정격 전류 | **16A** (220V 기준 3,520W) |
-| 과부하 차단 | **있음** |
+| 정격 전류 | 상품명에 **'고용량'**으로 표기 (정확한 A는 상세 페이지 확인) |
+| 과부하 차단 | 상품명에 표기 없음 (상세 페이지 확인) |
 | 납작플러그 | **있음** |
 | KC 안전인증 | 상품 페이지 필수 표기정보에서 인증번호 확인 |
-| USB 포트 | 상품명에 표기 없음 |
+| USB 포트 | **USB-C·USB-A 합계 3개** (출력 W는 상세 페이지 확인) |
 
-- 콘센트 4구, **구마다 개별 스위치**가 있어 안 쓰는 기기는 플러그를 뽑지 않고 스위치로 전원을 끌 수 있습니다.
-- 전선 길이 2m
+- 콘센트 8구가 세로로 쌓인 **타워형**이라 책상 위에서 자리를 적게 차지합니다.
+- 전선 길이 3m
 
 인증번호는 국가기술표준원 [제품안전정보센터](https://www.safetykorea.kr)에서 번호로 조회해 볼 수 있습니다.
 
-다만 **16A·과부하 차단 제품이라도 전기히터 같은 고전력 제품은 정부 수칙대로 벽면 콘센트에 단독으로 꽂는 것이 안전합니다.** 과부하 차단은 사고를 줄여 주는 보조 장치일 뿐, 정격을 넘겨 써도 된다는 뜻은 아닙니다.
+구가 8개나 되는 만큼 **꽂은 제품들의 소비전력 합계가 정격을 넘지 않는지** 더 신경 써야 합니다. 그리고 전기히터 같은 고전력 제품은 정부 수칙대로 **벽면 콘센트에 단독으로** 꽂는 것이 안전합니다.
 
 ## 자주 묻는 질문
 
