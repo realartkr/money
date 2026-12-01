@@ -1,6 +1,6 @@
 ---
 id: m0004
-status: draft
+status: approved
 title: 미청구 퇴직연금 1,710억 원, 내 것도 있을까? 조회·청구 방법 총정리 (2026)
 slug: unclaimed-retirement-pension-2026
 category: 정부지원·세금
@@ -24,6 +24,7 @@ sources:
 - https://www.fss.or.kr/fss/main/contents.do?menuNo=201208
 - https://www.payinfo.or.kr
 - https://100lifeplan.fss.or.kr
+approved_at: '2026-12-01T19:08:57+09:00'
 ---
 
 ![몰라서 못 찾은 퇴직연금 1,710억 원 - 조회하고 돌려받는 방법](../assets/posts/m0004/01-cover.jpg)
