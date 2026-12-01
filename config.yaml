@@ -50,13 +50,12 @@ affiliate:
   # 링크가 들어간 글에는 아래 고지문이 맨 위에 자동으로 붙습니다(공정위 지침상 필수).
   disclosure: "이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다."
   links:
-    - name: "오지렌 납작플러그 고속충전 고용량 3구 큐브 멀티탭 1.8m"
-      url: "https://link.coupang.com/a/i7VBlphW0q"
-      keywords: [멀티탭, 콘센트, 납작플러그, USB 충전, 고속충전, 전기히터]
-      note: "3구, USB-A 1개·USB-C 2개, 납작플러그라 벽과 가구 사이에서도 걸리지 않음, 전선 1.8m, USB 최대 20W"
-      extra_urls:   # 파트너스 사진 배너 (링크, 이미지)
-        - "https://link.coupang.com/a/i7WGynjcAK"
-        - "https://img4a.coupangcdn.com/image/affiliate/banner/33a1453347964f4ff2e1f15721826f27@2x.jpg"
+    - name: "에너자이저 납작플러그 과부하차단 고용량 개별스위치 멀티탭 4구 16A 2m"
+      url: "https://link.coupang.com/a/i7X6zg7G6m"
+      keywords: [멀티탭, 콘센트, 납작플러그, 과부하차단, 개별스위치, 대기전력, 전기히터]
+      note: "4구, 구별 개별 스위치, 과부하 차단, 정격 16A, 납작플러그, 전선 2m (상품명 기준)"
+      extra_urls:   # 파트너스 사진 배너 이미지
+        - "https://img3a.coupangcdn.com/image/affiliate/banner/5f896658443fea30dcad68316b16d3ab@2x.jpg"
   # 예시:
   # links:
   #   - name: "멀티탭 (개별 스위치)"
