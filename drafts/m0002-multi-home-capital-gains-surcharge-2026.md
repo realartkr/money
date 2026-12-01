@@ -24,6 +24,7 @@ published_at: '2026-11-30T23:24:53+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/11/multi-home-capital-gains-surcharge-2026.html
 remote_id: '3732938706986847844'
+updated_at: '2026-12-01T14:13:07+09:00'
 ---
 
 ![다주택자 양도세 중과 유예 종료: 2026년 5월 9일 이후 양도분부터 다시 중과](../assets/posts/m0002/01-cover.jpg)
