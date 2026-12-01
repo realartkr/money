@@ -222,9 +222,11 @@ def test_affiliate_banner_is_allowed_and_kept(make_app):
     from autoblog.config import AffiliateLink
 
     app = make_app()
-    app.cfg.affiliate.links = [AffiliateLink(name="멀티탭", url="https://link.coupang.com/a/x1", banner="https://coupa.ng/b1")]
-    body = long_body('\n\n<div style="text-align:center"><iframe src="https://coupa.ng/b1" width="120" height="240" '
-                     'referrerpolicy="unsafe-url"></iframe></div>\n\n[상품](https://link.coupang.com/a/x1)')
+    app.cfg.affiliate.links = [AffiliateLink(name="멀티탭", url="https://link.coupang.com/a/x1",
+                                             extra_urls=["https://link.coupang.com/a/x2", "https://img.coupangcdn.com/b.jpg"])]
+    body = long_body('\n\n<div style="text-align:center"><a href="https://link.coupang.com/a/x2" target="_blank" '
+                     'referrerpolicy="unsafe-url"><img src="https://img.coupangcdn.com/b.jpg" alt="멀티탭" width="120" '
+                     'height="240"></a></div>\n\n[상품](https://link.coupang.com/a/x1)')
     d = Draft(meta={"id": "m0009", "status": "draft", "title": "멀티탭 고르는 법 정리", "category": "IT·전자기기",
                     "meta_description": "설명" * 30, "sources": ["https://www.kepco.co.kr/notice/123"]},
               body=body, path=app.cfg.drafts_dir / "m0009-x.md")
@@ -233,4 +235,8 @@ def test_affiliate_banner_is_allowed_and_kept(make_app):
     assert not any(c.startswith("[오류]") for c in checks), checks
     md_body, html = pipeline.render_draft(app, Draft.load(d.path))
     assert md_body.startswith("> 이 포스팅은 쿠팡 파트너스")
-    assert '<iframe src="https://coupa.ng/b1"' in html and 'referrerpolicy="unsafe-url"' in html
+    banner = html[html.index('<a href="https://link.coupang.com/a/x2"'):]
+    banner = banner[:banner.index("</a>")]
+    assert banner.count("target=") == 1 and 'rel="sponsored nofollow noopener"' in banner
+    assert 'referrerpolicy="unsafe-url"' in banner
+    assert 'src="https://img.coupangcdn.com/b.jpg"' in banner and 'width="120" height="240"' in banner

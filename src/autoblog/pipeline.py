@@ -37,7 +37,7 @@ class App:
 
     @property
     def affiliate_urls(self) -> list[str]:
-        return [u for link in self.cfg.affiliate.links for u in (link.url, link.banner) if u]
+        return [u for link in self.cfg.affiliate.links for u in (link.url, *link.extra_urls) if u]
 
 
 def _today() -> str:

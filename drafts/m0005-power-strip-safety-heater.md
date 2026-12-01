@@ -116,6 +116,8 @@ updated_at: '2026-12-01T20:38:29+09:00'
 
 위 기준 가운데 **납작플러그**와 **USB 포트**를 갖춘 제품으로 [오지렌 납작플러그 고속충전 고용량 3구 큐브 멀티탭 1.8m](https://link.coupang.com/a/i7VBlphW0q)가 있습니다.
 
+<div style="text-align:center;margin:20px 0"><a href="https://link.coupang.com/a/i7WGynjcAK" target="_blank" referrerpolicy="unsafe-url"><img src="https://img4a.coupangcdn.com/image/affiliate/banner/33a1453347964f4ff2e1f15721826f27@2x.jpg" alt="오지렌 납작플러그 고속충전 고용량 3구 큐브 멀티탭 1.8m, 1개, 화이트(PD20W), 180cm" width="120" height="240"></a></div>
+
 - 콘센트 3구 + **USB-A 1개, USB-C 2개**
 - **납작플러그**라 벽과 가구 사이에서도 걸리지 않는 형태
 - 전선 길이 1.8m

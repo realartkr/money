@@ -46,6 +46,8 @@ def _fix_images(out: str, image_resolver) -> str:
         parts = [f'src="{html.escape(src, quote=True)}"', f'alt="{attrs.get("alt", "")}"']
         if size:
             parts.append(f'width="{size[0]}" height="{size[1]}"')
+        elif attrs.get("width") and attrs.get("height"):
+            parts.append(f'width="{attrs["width"]}" height="{attrs["height"]}"')
         if not first:
             parts.append('loading="lazy"')  # 첫 그림(표지)은 바로, 나머지는 스크롤할 때 불러온다
         first = False
@@ -65,7 +67,7 @@ def to_html(body: str, affiliate_urls: list[str], site_url: str = "", image_reso
     own = normalize_url(site_url) if site_url else ""
 
     def fix(m: re.Match) -> str:
-        href, rest = m.group(1), m.group(2)
+        href, rest = m.group(1), re.sub(r'\s+(target|rel)="[^"]*"', "", m.group(2))
         n = normalize_url(html.unescape(href))
         if own and n.startswith(own):
             return m.group(0)
