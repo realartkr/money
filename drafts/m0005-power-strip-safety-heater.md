@@ -1,6 +1,6 @@
 ---
 id: m0005
-status: approved
+status: published
 title: 전기히터, 멀티탭에 꽂아도 될까? 정격용량 계산법과 멀티탭 고르는 법
 slug: power-strip-safety-heater
 category: IT·전자기기
@@ -21,7 +21,13 @@ sources:
 - https://www.korea.kr/news/policyNewsView.do?newsId=148975999
 - https://v.daum.net/v/BktzNDuSNY
 approved_at: '2026-12-01T20:29:18+09:00'
+published_at: '2026-12-01T20:29:38+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/power-strip-safety-heater.html
+remote_id: '7920830499897352808'
 ---
+
+> 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
 
 ![전기히터, 멀티탭에 꽂아도 될까? 정격용량 계산법, 정부 안전수칙, 멀티탭 고르는 법](../assets/posts/m0005/01-cover.jpg)
 
