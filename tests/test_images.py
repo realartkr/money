@@ -207,4 +207,7 @@ def test_blogger_update_uses_patch_and_keeps_address():
     out = pub.update("999", d, "<p>본문</p>")
     assert seen == [("PATCH", "/blogger/v3/blogs/7/posts/999",
                      {"title": "새 제목", "content": "<p>본문</p>", "labels": ["생활비 절약"]})]
+    seen.clear()
+    pub.update("999", d, '<p><img src="https://cdn.x/a.jpg?x=1&amp;y=2" alt=""></p><img src="https://cdn.x/b.png">')
+    assert seen[0][2]["images"] == [{"url": "https://cdn.x/a.jpg?x=1&y=2"}]
     assert out == {"url": "https://my.blogspot.com/2026/12/x.html", "remote_id": "999"}

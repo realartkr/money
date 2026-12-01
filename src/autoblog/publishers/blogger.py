@@ -7,6 +7,9 @@
 
 from __future__ import annotations
 
+import html
+import re
+
 import httpx2
 
 from ..config import BloggerConfig
@@ -16,6 +19,13 @@ from . import PublishError
 TOKEN_URL = "https://oauth2.googleapis.com/token"
 API = "https://www.googleapis.com/blogger/v3"
 LABELS_MAX_CHARS = 200  # 블로거는 한 글의 라벨 전체 길이를 제한한다
+_FIRST_IMG = re.compile(r'<img\b[^>]*?\bsrc="([^"]+)"')
+
+
+def _cover(body_html: str) -> list[dict]:
+    """본문 첫 그림을 글의 대표 이미지(목록 썸네일)로 지정한다."""
+    m = _FIRST_IMG.search(body_html)
+    return [{"url": html.unescape(m.group(1))}] if m else []
 
 
 class BloggerPublisher:
@@ -113,6 +123,8 @@ class BloggerPublisher:
             "content": body_html,
             "labels": self.labels_for(draft),
         }
+        if _cover(body_html):
+            body["images"] = _cover(body_html)
         is_draft = self.cfg.status == "draft"
         slug = str(draft.meta.get("slug") or "").strip()
         first = dict(body, title=slug.replace("-", " ")) if slug and not is_draft else body
@@ -134,7 +146,8 @@ class BloggerPublisher:
         post = self._api(
             "PATCH",
             f"/blogs/{blog_id}/posts/{remote_id}",
-            json={"title": draft.title, "content": body_html, "labels": self.labels_for(draft)},
+            json={"title": draft.title, "content": body_html, "labels": self.labels_for(draft)}
+            | ({"images": _cover(body_html)} if _cover(body_html) else {}),
         )
         return {"url": post.get("url", ""), "remote_id": post.get("id", remote_id)}
 
