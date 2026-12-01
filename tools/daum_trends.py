@@ -2,7 +2,8 @@
 
 사용법:
   python tools/daum_trends.py snapshot OUT.jsonl     # 지금 상태를 한 줄(JSON)로 덧붙여 저장
-  python tools/daum_trends.py brief DIR [시간=24]    # DIR 안의 *.jsonl 을 모아 최근 N시간 이슈 요약 출력
+  python tools/daum_trends.py brief DIR [시간=24]    # DIR 안의 *.jsonl 을 모아 최근 N시간 이슈 요약(JSON)
+  python tools/daum_trends.py report DIR [시간=24]   # 검색어별 머문 시간 표(한국어)
 
 - 실시간 트렌드: www.daum.net 홈 페이지 데이터에 들어 있는 1~10위 (10분마다 갱신, 01~06시는 제한 운영)
 - 뉴스: news.daum.net 홈에 실린 기사 제목과 시각(기사 id 의 날짜)
@@ -96,30 +97,82 @@ def snapshot(out_path: str) -> dict:
     return snap
 
 
-def brief(directory: str, hours: int = 24) -> dict:
-    """최근 N시간 스냅샷을 모아 키워드별 최고 순위·등장 횟수, 시간 안의 뉴스 제목을 정리한다."""
-    since = datetime.now(KST) - timedelta(hours=hours)
-    kw: dict[str, dict] = {}
-    news: dict[str, dict] = {}
-    snaps = 0
+def _load(directory: str, since: datetime) -> list[dict]:
+    snaps = []
     for path in sorted(glob.glob(f"{directory}/*.jsonl")):
         for line in open(path, encoding="utf-8"):
             s = json.loads(line)
-            if datetime.fromisoformat(s["fetched_at"]) < since:
-                continue
-            snaps += 1
-            for k in (s.get("trends") or {}).get("keywords", []):
-                e = kw.setdefault(k["keyword"], {"keyword": k["keyword"], "best_rank": 99, "count": 0,
-                                                 "first_seen": s["fetched_at"], "last_seen": s["fetched_at"]})
-                e["best_rank"] = min(e["best_rank"], int(k["rank"] or 99))
-                e["count"] += 1
-                e["last_seen"] = s["fetched_at"]
-            for n in s.get("news", []):
+            if datetime.fromisoformat(s["fetched_at"]) >= since and s.get("trends"):
+                snaps.append(s)
+    snaps.sort(key=lambda s: s["fetched_at"])
+    # 같은 시각(10분 안) 중복 기록은 하나로
+    out = []
+    for s in snaps:
+        if out and datetime.fromisoformat(s["fetched_at"]) - datetime.fromisoformat(out[-1]["fetched_at"]) < timedelta(minutes=10):
+            out[-1] = s
+        else:
+            out.append(s)
+    return out
+
+
+def brief(directory: str, hours: int = 24) -> dict:
+    """최근 N시간 매시간 기록을 모아 검색어별로 얼마나 오래·높이 머물렀는지 계산한다.
+
+    hours_on: 순위에 있었던 기록 수(대략 시간 수), longest_streak: 가장 길게 연속으로 머문 기록 수,
+    best_rank/avg_rank: 최고·평균 순위, history: [시각(HH:MM), 순위] 목록, still_on: 가장 최근 기록에도 있는지
+    """
+    since = datetime.now(KST) - timedelta(hours=hours)
+    snaps = _load(directory, since)
+    kw: dict[str, dict] = {}
+    for idx, s in enumerate(snaps):
+        hhmm = s["fetched_at"][11:16]
+        for k in s["trends"].get("keywords", []):
+            rank = int(k.get("rank") or 99)
+            e = kw.setdefault(k["keyword"], {"keyword": k["keyword"], "hours_on": 0, "longest_streak": 0, "_streak": 0,
+                                             "_last_idx": -2, "best_rank": 99, "_rank_sum": 0,
+                                             "first_seen": s["fetched_at"], "last_seen": s["fetched_at"], "history": []})
+            e["hours_on"] += 1
+            e["_streak"] = e["_streak"] + 1 if e["_last_idx"] == idx - 1 else 1
+            e["longest_streak"] = max(e["longest_streak"], e["_streak"])
+            e["_last_idx"] = idx
+            e["best_rank"] = min(e["best_rank"], rank)
+            e["_rank_sum"] += rank
+            e["last_seen"] = s["fetched_at"]
+            e["history"].append([hhmm, rank])
+    last_idx = len(snaps) - 1
+    keywords = []
+    for e in kw.values():
+        e["avg_rank"] = round(e.pop("_rank_sum") / e["hours_on"], 1)
+        e["still_on"] = e.pop("_last_idx") == last_idx
+        e.pop("_streak")
+        keywords.append(e)
+    keywords.sort(key=lambda e: (-e["hours_on"], -e["longest_streak"], e["avg_rank"]))
+
+    news: dict[str, dict] = {}
+    for path in sorted(glob.glob(f"{directory}/*.jsonl")):
+        for line in open(path, encoding="utf-8"):
+            for n in json.loads(line).get("news", []):
                 if datetime.fromisoformat(n["time"]) >= since:
                     news.setdefault(n["url"], n)
-    keywords = sorted(kw.values(), key=lambda e: (-e["count"], e["best_rank"]))
-    return {"since": since.isoformat(timespec="minutes"), "snapshots": snaps, "keywords": keywords,
-            "news": sorted(news.values(), key=lambda n: n["time"], reverse=True)}
+    return {
+        "since": since.isoformat(timespec="minutes"),
+        "snapshots": len(snaps),
+        "first_snapshot": snaps[0]["fetched_at"] if snaps else None,
+        "last_snapshot": snaps[-1]["fetched_at"] if snaps else None,
+        "latest_top10": [k["keyword"] for k in snaps[-1]["trends"]["keywords"]] if snaps else [],
+        "keywords": keywords,
+        "news": sorted(news.values(), key=lambda n: n["time"], reverse=True),
+    }
+
+
+def report(b: dict, top: int = 15) -> str:
+    """브리핑에 넣기 좋은 한국어 표."""
+    lines = [f"기록 {b['snapshots']}회 ({(b['first_snapshot'] or '')[5:16]} ~ {(b['last_snapshot'] or '')[5:16]})",
+             "| 순위 | 검색어 | 머문 시간 | 최장 연속 | 최고/평균 순위 | 처음 등장 | 지금 |", "|---|---|---|---|---|---|---|"]
+    for i, e in enumerate(b["keywords"][:top], 1):
+        lines.append(f"| {i} | {e['keyword']} | {e['hours_on']}시간 | {e['longest_streak']}시간 | "
+                     f"{e['best_rank']}위 / {e['avg_rank']}위 | {e['first_seen'][5:16].replace('T', ' ')} | {'●' if e['still_on'] else ''} |")
+    return "\n".join(lines)
 
 
 if __name__ == "__main__":
@@ -131,6 +184,9 @@ if __name__ == "__main__":
     elif cmd == "brief":
         b = brief(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 24)
         print(json.dumps(b, ensure_ascii=False, indent=1))
+    elif cmd == "report":
+        b = brief(sys.argv[2], int(sys.argv[3]) if len(sys.argv) > 3 else 24)
+        print(report(b))
     else:
         print(__doc__)
         sys.exit(1)
