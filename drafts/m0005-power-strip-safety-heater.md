@@ -26,7 +26,7 @@ published_at: '2026-12-01T20:29:38+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/power-strip-safety-heater.html
 remote_id: '7920830499897352808'
-updated_at: '2026-12-01T20:38:29+09:00'
+updated_at: '2026-12-01T20:41:30+09:00'
 ---
 
 > 이 포스팅은 쿠팡 파트너스 활동의 일환으로, 이에 따른 일정액의 수수료를 제공받습니다.
