@@ -1,6 +1,6 @@
 ---
 id: m0006
-status: approved
+status: published
 title: 버핏이 유언에 남긴 투자법 "S&P500 인덱스펀드 90%", 한국에서 세금 아끼며 따라 하기
 slug: buffett-index-fund-tax-accounts
 category: 정부지원·세금
@@ -28,6 +28,10 @@ sources:
 - https://realartstock.blogspot.com/p/yearend-calculator-2026.html
 - https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_%28cropped%29.jpg
 approved_at: '2026-12-02T16:36:39+09:00'
+published_at: '2026-12-02T16:37:01+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/buffett-index-fund-tax-accounts.html
+remote_id: '1697556204779834093'
 ---
 
 ![버핏이 남긴 투자 조언 S&P500 인덱스펀드, 한국에서는 연금저축·IRP·ISA로 세금 아끼며 따라 하는 법](../assets/posts/m0006/01-cover.jpg)
