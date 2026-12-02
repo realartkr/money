@@ -110,14 +110,17 @@ def _load(directory: str, since: datetime) -> list[dict]:
     for path in sorted(glob.glob(f"{directory}/*.jsonl")):
         for line in open(path, encoding="utf-8"):
             s = json.loads(line)
-            if datetime.fromisoformat(s["fetched_at"]) >= since and s.get("trends"):
+            if datetime.fromisoformat(s["fetched_at"]) >= since and (s.get("trends") or {}).get("keywords"):
                 snaps.append(s)
     snaps.sort(key=lambda s: s["fetched_at"])
-    # 같은 시각(10분 안) 중복 기록은 하나로
     out = []
     for s in snaps:
+        # 같은 시각(10분 안) 중복 기록은 하나로
         if out and datetime.fromisoformat(s["fetched_at"]) - datetime.fromisoformat(out[-1]["fetched_at"]) < timedelta(minutes=10):
             out[-1] = s
+        # 다음은 새벽(01~06시)에 순위를 멈춰 두므로, 갱신 시각이 같은 기록은 한 번만 센다 (머문 시간 부풀림 방지)
+        elif out and s["trends"].get("updated_at") and s["trends"].get("updated_at") == out[-1]["trends"].get("updated_at"):
+            continue
         else:
             out.append(s)
     return out
