@@ -213,7 +213,7 @@ const T = {
       th { background: ${C.brand}; color: #fff; font-weight: 700; padding: 20px 18px; text-align: center; }
       th:first-child { border-radius: 14px 0 0 0; } th:last-child { border-radius: 0 14px 0 0; }
       td { padding: 20px 18px; border-bottom: 2px solid ${C.line}; text-align: center; letter-spacing: -0.3px; }
-      td:first-child { font-weight: 700; text-align: left; }
+      td:first-child { font-weight: 700; text-align: left; white-space: nowrap; }
       tr:nth-child(even) td { background: ${C.panel}; }
       tr.hl td { font-weight: 800; color: ${C.brandDark}; }
     </style>
