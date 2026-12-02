@@ -17,6 +17,7 @@ tags:
 created_at: '2026-12-02T10:30:00+09:00'
 model: 직접 작성
 checks:
+- '[오류] 출처 목록에 없는 링크가 있습니다(지어낸 주소일 수 있음): https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped'
 - '[주의] ''정부지원·세금'' 게시판 글입니다. 금액·자격·기간을 공식 사이트와 대조한 뒤 승인하세요.'
 fact_check: []
 sources:
@@ -26,11 +27,16 @@ sources:
 - https://www.law.go.kr/법령/소득세법
 - https://www.law.go.kr/법령/조세특례제한법
 - https://realartstock.blogspot.com/p/yearend-calculator-2026.html
+- https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg
 ---
 
 ![버핏이 남긴 투자 조언 S&P500 인덱스펀드, 한국에서는 연금저축·IRP·ISA로 세금 아끼며 따라 하는 법](../assets/posts/m0006/01-cover.jpg)
 
 '오마하의 현인' 워런 버핏 버크셔해서웨이 명예회장이 현지시간 12월 1일 96세로 세상을 떠났습니다. 버크셔해서웨이는 성명을 내고 그가 평온하게 눈을 감았다고 밝혔습니다.
+
+![워런 버핏 (2015년 4월, 셀렉트USA 투자 서밋)](../assets/posts/m0006/buffett-2015.jpg)
+
+<p style="text-align:center;font-size:0.85em;color:#666;margin-top:-12px">워런 버핏 (2015년). 사진: 미국 국제무역청, 퍼블릭 도메인 · <a href="https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg">Wikimedia Commons</a></p>
 
 평생 기업을 골라 투자해 온 버핏이지만, 투자를 잘 모르는 보통 사람에게는 늘 같은 방법을 권했습니다. **비용이 낮은 S&P500 인덱스펀드에 오래 투자하라**는 것입니다. 그는 이 조언을 자기 유언에도 그대로 적었습니다. 이 글에서는 버핏이 실제로 쓴 내용을 원문으로 확인하고, 한국에서 이 방법을 따라 할 때 **세금을 아낄 수 있는 계좌**를 2026년 현행 세법 기준으로 정리했습니다.
 
@@ -143,3 +149,4 @@ S&P500 ETF에 투자하려면 증권사의 연금저축계좌(연금저축펀드
 - 중앙일보, [1만 달러를 4억5000만 달러로…'오마하의 현인' 버핏 별세](https://v.daum.net/v/20261202085131845) (2026.12.2)
 - [소득세법](https://www.law.go.kr/법령/소득세법) 제14조·제21조·제59조의3·제64조의4·제129조
 - [조세특례제한법](https://www.law.go.kr/법령/조세특례제한법) 제91조의18
+- 사진: 미국 국제무역청(USA International Trade Administration), 퍼블릭 도메인, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Warren_Buffett_at_the_2015_SelectUSA_Investment_Summit_(cropped).jpg)
