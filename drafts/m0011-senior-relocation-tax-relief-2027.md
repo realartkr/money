@@ -1,6 +1,6 @@
 ---
 id: m0011
-status: draft
+status: rejected
 title: '수도권 집 팔고 지방 이주하면 양도세 최대 50% 감면: 60세 이상 1주택자 조건 총정리'
 slug: senior-relocation-tax-relief-2027
 category: 정부지원·세금

@@ -1,6 +1,6 @@
 ---
 id: m0014
-status: draft
+status: rejected
 title: '아동기본수당 월 20만~30만 원, 0~12세까지: 2027년 아동수당 바뀌는 점 정리'
 slug: child-basic-allowance-2027
 category: 정부지원·세금

@@ -1,6 +1,6 @@
 ---
 id: m0012
-status: draft
+status: rejected
 title: '장기보유특별공제 2028년부터 장기거주 소득공제로: 살지 않은 집은 공제 줄어든다'
 slug: long-term-residence-deduction-2028
 category: 정부지원·세금

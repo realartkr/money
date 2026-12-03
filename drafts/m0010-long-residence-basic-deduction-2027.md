@@ -1,6 +1,6 @@
 ---
 id: m0010
-status: draft
+status: rejected
 title: '10년 산 집 팔 때 양도세 기본공제 2,500만 원: 2027년부터 달라지는 1주택 세금'
 slug: long-residence-basic-deduction-2027
 category: 정부지원·세금

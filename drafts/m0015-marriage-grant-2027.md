@@ -1,6 +1,6 @@
 ---
 id: m0015
-status: draft
+status: rejected
 title: '혼인지원금 100만 원 2027년 신설: 혼인신고 2026년에 할까 2027년에 할까'
 slug: marriage-grant-2027
 category: 정부지원·세금

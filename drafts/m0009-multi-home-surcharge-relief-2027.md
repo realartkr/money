@@ -1,6 +1,6 @@
 ---
 id: m0009
-status: draft
+status: rejected
 title: '다주택자 양도세 중과 2027년부터 완화: 2주택 +5%p, 2026년에 판 집도 적용'
 slug: multi-home-surcharge-relief-2027
 category: 정부지원·세금

@@ -1,6 +1,6 @@
 ---
 id: m0013
-status: draft
+status: rejected
 title: '아이맞이지원금 최대 2,000만 원: 2027년 출산 지원금 금액·대상·시기 정리'
 slug: baby-welcome-grant-2027
 category: 정부지원·세금

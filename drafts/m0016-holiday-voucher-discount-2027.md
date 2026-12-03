@@ -1,6 +1,6 @@
 ---
 id: m0016
-status: draft
+status: rejected
 title: '2027년 지역사랑상품권 설·추석 특별할인 +5%p: 온누리상품권 환급 10%까지'
 slug: holiday-voucher-discount-2027
 category: 정부지원·세금
