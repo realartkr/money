@@ -122,7 +122,7 @@ const T = {
       .grid { display: grid; grid-template-columns: repeat(${cols}, 1fr); gap: 22px; margin-top: 40px; }
       .tile { background: ${C.panel}; border-radius: 20px; padding: 34px 34px 30px; }
       .tile .l { font-size: 27px; font-weight: 600; color: ${C.sub}; letter-spacing: -0.4px; }
-      .tile .v { font-size: ${cols >= 3 ? 56 : 66}px; font-weight: 800; letter-spacing: -1.5px; margin-top: 10px; color: ${C.ink}; }
+      .tile .v { font-size: ${cols >= 3 ? 46 : 66}px; font-weight: 800; letter-spacing: -1.5px; margin-top: 10px; color: ${C.ink}; white-space: nowrap; }
       .tile .v small { font-size: .5em; font-weight: 700; margin-left: 4px; color: ${C.sub}; letter-spacing: 0; }
       .tile .n { font-size: 24px; color: ${C.sub}; margin-top: 10px; line-height: 1.45; }
       .tile.hl { background: ${C.brand}; } .tile.hl .l, .tile.hl .n, .tile.hl .v small { color: rgba(255,255,255,.85); }
