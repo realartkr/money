@@ -30,6 +30,7 @@ published_at: '2026-12-03T15:48:24+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/capital-gains-tax-changes-2027.html
 remote_id: '2837005778162206762'
+updated_at: '2026-12-04T03:54:25+09:00'
 ---
 
 ![집 팔 때 세금 이렇게 바뀝니다: 다주택 중과 완화, 10년 거주 공제 2,500만 원, 2028년 장기거주 소득공제](../assets/posts/m0008/01-cover.jpg)

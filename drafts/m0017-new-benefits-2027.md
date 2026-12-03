@@ -31,7 +31,7 @@ published_at: '2026-12-03T21:52:21+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/new-benefits-2027.html
 remote_id: '4040339480611184404'
-updated_at: '2026-12-04T03:52:58+09:00'
+updated_at: '2026-12-04T03:54:26+09:00'
 ---
 
 ![2027년 새해 해돋이를 바라보는 가족과 선물 상자: 새로 생기는 혜택 4가지](../assets/posts/m0017/01-cover.jpg)
