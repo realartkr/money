@@ -78,9 +78,10 @@ const dataUri = src => {
   return `data:image/${type};base64,${buf.toString('base64')}`;
 };
 // art: SVG 면 그대로 넣고, 그림 파일(png·jpg·webp, 예: tools/gen_image.py 로 만든 것)이면 화면을 꽉 채워 깐다
-const artHtml = rel => /\.svg$/i.test(rel)
+//      pos: 그림을 잘라 맞출 때 기준 위치 (CSS object-position, 예: 'center 70%')
+const artHtml = (rel, pos) => /\.svg$/i.test(rel)
   ? fs.readFileSync(path.resolve(SPEC_DIR, rel), 'utf8')
-  : `<img src="${dataUri(rel)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
+  : `<img src="${dataUri(rel)}" style="width:100%;height:100%;object-fit:cover;object-position:${pos || 'center'};display:block">`;
 
 const T = {
   shots(c) {
@@ -103,7 +104,7 @@ const T = {
 
   cover(c) {
     // c.art: cards.json 기준 SVG 일러스트 경로 → 배경 전체에 깔고 왼쪽에 어두운 그라데이션을 얹어 글씨를 읽기 쉽게
-    const art = c.art ? artHtml(c.art) : '';
+    const art = c.art ? artHtml(c.art, c.pos) : '';
     return `<style>
       .cover { width: ${W}px; height: 630px; padding: 70px 80px; color: #fff; position: relative; overflow: hidden;
                background: linear-gradient(135deg, ${C.brand} 0%, ${C.brandDark} 100%); display: flex; flex-direction: column; }
@@ -132,7 +133,7 @@ const T = {
 
   art(c) {
     // 일러스트 한 장 (+ 선택: 아래쪽 캡션)
-    const art = artHtml(c.art);
+    const art = artHtml(c.art, c.pos);
     return `<style>
       .artcard { width: ${W}px; height: 630px; position: relative; overflow: hidden; }
       .artcard svg { width: 100%; height: 100%; display: block; }
