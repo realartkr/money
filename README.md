@@ -192,6 +192,13 @@ affiliate:
 - 그림 설명(alt)은 꼭 적으세요. 검색엔진과 화면 낭독기가 읽습니다
 - `autoblog recheck <id>` 로 그림 파일이 실제로 있는지까지 검사합니다
 
+### 일러스트 (ChatGPT로 직접 만들기, 무료)
+
+1. 글을 쓸 때 Claude가 그림 설명(프롬프트)을 함께 드립니다. 글자·로고·실존 인물은 넣지 않게 적습니다(그림 속 한글은 자주 틀림).
+2. ChatGPT 앱에 붙여 넣어 만든 그림을 채팅으로 보내면 `assets/posts/<글 id>/art/` 에 저장하고, 설명은 같은 폴더 `prompts.txt` 에 남깁니다.
+3. `cards.json` 의 `cover` 에 `"art": "art/파일.jpg"`(필요하면 `"pos": "center 60%"`로 자를 위치)를 주면 그림 위에 한글 제목을 얹은 표지가 됩니다.
+- ChatGPT를 프로그램으로 자동으로 부려 결과를 가져오는 것은 OpenAI 약관 위반이라 하지 않습니다. 자동으로 만들려면 유료 API(`tools/gen_image.py`, 미리 충전한 금액 안에서 과금)를 씁니다.
+
 ### 이미 올린 글 고치기
 
 초안 파일(`drafts/*.md`)을 고친 뒤 `autoblog update m0001` (여러 개는 `m0001,m0002`). GitHub 에서는 Actions → autoblog → Run workflow 에서 command 를 `update`, only 에 글 id 를 적습니다. 글 주소와 게시 날짜는 그대로 두고 제목·본문·게시판만 바뀝니다.
