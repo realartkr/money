@@ -10,6 +10,7 @@
 //   steps     : 단계별 방법 (번호 + 제목 + 설명)
 //   checklist : 확인할 점 목록
 //   table     : 간단한 표 (head + rows)
+//   art       : 직접 그린 일러스트(SVG) 한 장 (art: 'art/파일.svg', caption 선택). cover 에도 art 를 주면 배경으로 깔린다
 //   shots     : 실제 화면 사진 1~2장 나란히 (items: [{src: 'raw/파일.png', label: '입력'}], src 는 cards.json 기준 경로)
 // 모든 숫자·문구는 cards.json 에 사람이 적는다 (그림이 내용을 지어내지 않는다).
 // 글꼴: Pretendard (OFL). 없으면 npm 에서 받아 ~/.fonts 에 설치한다.
@@ -96,23 +97,46 @@ const T = {
   },
 
   cover(c) {
+    // c.art: cards.json 기준 SVG 일러스트 경로 → 배경 전체에 깔고 왼쪽에 어두운 그라데이션을 얹어 글씨를 읽기 쉽게
+    const art = c.art ? fs.readFileSync(path.resolve(SPEC_DIR, c.art), 'utf8') : '';
     return `<style>
       .cover { width: ${W}px; height: 630px; padding: 70px 80px; color: #fff; position: relative; overflow: hidden;
                background: linear-gradient(135deg, ${C.brand} 0%, ${C.brandDark} 100%); display: flex; flex-direction: column; }
+      .cover > * { position: relative; z-index: 2; }
+      .cover .art { position: absolute; inset: 0; z-index: 0; }
+      .cover .art svg { width: 100%; height: 100%; display: block; }
+      .cover .shade { position: absolute; inset: 0; z-index: 1;
+                      background: linear-gradient(90deg, rgba(10,28,68,.92) 0%, rgba(10,28,68,.78) 38%, rgba(10,28,68,.25) 68%, rgba(10,28,68,0) 85%); }
       .cover .tag { align-self: flex-start; font-size: 28px; font-weight: 700; padding: 10px 24px; border-radius: 999px;
                     background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.35); }
-      .cover h1 { margin-top: auto; font-size: ${c.size || 76}px; font-weight: 800; line-height: 1.2; letter-spacing: -2px; }
+      .cover h1 { margin-top: auto; font-size: ${c.size || 76}px; font-weight: 800; line-height: 1.2; letter-spacing: -2px;
+                  text-shadow: ${art ? '0 2px 12px rgba(0,0,0,.35)' : 'none'}; }
       .cover h1 em { font-style: normal; color: ${C.accent}; }
       .cover .bar { width: 120px; height: 10px; border-radius: 5px; background: ${C.accent}; margin: 30px 0 24px; }
-      .cover .sub { font-size: 32px; font-weight: 500; opacity: .92; letter-spacing: -0.5px; line-height: 1.45; }
-      .cover .site { position: absolute; right: 80px; top: 76px; font-size: 24px; font-weight: 700; opacity: .8; }
+      .cover .sub { font-size: 32px; font-weight: 500; opacity: .95; letter-spacing: -0.5px; line-height: 1.45;
+                    text-shadow: ${art ? '0 2px 10px rgba(0,0,0,.35)' : 'none'}; }
+      .cover .site { position: absolute; right: 80px; top: 76px; font-size: 24px; font-weight: 700; opacity: .85; }
       .cover .ring { position: absolute; right: -120px; bottom: -160px; width: 520px; height: 520px; border-radius: 50%;
-                     border: 70px solid rgba(255,255,255,.07); }
+                     border: 70px solid rgba(255,255,255,.07); z-index: 0; }
     </style>
-    <div class="cover"><div class="ring"></div><div class="site">생활 정보 노트</div>
+    <div class="cover">${art ? `<div class="art">${art}</div><div class="shade"></div>` : '<div class="ring"></div>'}<div class="site">생활 정보 노트</div>
       <div class="tag">${esc(c.tag)}</div>
       <h1>${esc(c.title).replace(/\[\[(.+?)\]\]/g, '<em>$1</em>').replace(/\n/g, '<br>')}</h1>
       <div class="bar"></div><div class="sub">${rich(c.sub)}</div></div>`;
+  },
+
+  art(c) {
+    // 일러스트 한 장 (+ 선택: 아래쪽 캡션)
+    const art = fs.readFileSync(path.resolve(SPEC_DIR, c.art), 'utf8');
+    return `<style>
+      .artcard { width: ${W}px; height: 630px; position: relative; overflow: hidden; }
+      .artcard svg { width: 100%; height: 100%; display: block; }
+      .artcard .cap { position: absolute; left: 40px; top: 36px; padding: 14px 26px; border-radius: 999px;
+                      background: rgba(255,255,255,.92); color: ${C.ink}; font-size: 30px; font-weight: 800; letter-spacing: -0.6px;
+                      box-shadow: 0 6px 20px rgba(0,0,0,.18); }
+      .artcard .cap b { color: ${C.brand}; }
+    </style>
+    <div class="artcard">${art}${c.caption ? `<div class="cap">${rich(c.caption)}</div>` : ''}</div>`;
   },
 
   stats(c) {
