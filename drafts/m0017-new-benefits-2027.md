@@ -1,6 +1,6 @@
 ---
 id: m0017
-status: approved
+status: published
 title: '2027년 새로 생기는 혜택 4가지: 혼인지원금·아이맞이지원금·아동기본수당·상품권 명절 할인'
 slug: new-benefits-2027
 category: 정부지원·세금
@@ -27,6 +27,10 @@ sources:
 - https://www.law.go.kr/법령/조세특례제한법
 - https://realartstock.blogspot.com/p/yearend-calculator-2026.html
 approved_at: '2026-12-03T21:51:53+09:00'
+published_at: '2026-12-03T21:52:21+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/new-benefits-2027.html
+remote_id: '4040339480611184404'
 ---
 
 ![2027년 새로 생기는 혜택 4가지](../assets/posts/m0017/01-cover.jpg)
