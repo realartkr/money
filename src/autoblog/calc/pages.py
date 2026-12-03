@@ -388,7 +388,7 @@ def salary_calculator_page(year: int) -> Page:
 <script>{ui_js}</script>
 </div>"""
     return Page(
-        slug="salary-calculator",
+        slug=salary_calculator_slug(R["year"]),
         title=f"연봉 실수령액 계산기 ({R['year']}년 기준)",
         html=_compact(body),
         description=f"{R['year']}년 4대보험·간이세액표 기준 연봉 실수령액 계산기",
@@ -782,15 +782,27 @@ def _compact(body: str) -> str:
     return re.sub(r"(</style>\s*<p>)", r'\1<span class="abc-nd" aria-hidden="true"></span>', body, count=1)
 
 
+def salary_calculator_slug(year: int) -> str:
+    """2026년판은 처음 만든 주소(/p/salary-calculator.html)를 그대로 쓰고, 그 뒤 연도는 새 주소로 새 페이지를 만든다."""
+    return "salary-calculator" if year <= 2026 else f"salary-calculator-{year}"
+
+
 def build_pages(year: int | None = None) -> list[Page]:
-    """계산기는 최신 연도 기준 한 페이지, 연봉표는 연도마다 한 페이지씩 (지난 연도 표도 유지)."""
+    """종류별로 최신 기준 한 페이지씩 만든다 (연봉 계산기·연봉표·연말정산 계산기·양도세 계산기).
+
+    지난 기준 페이지는 다시 만들거나 고치지 않는다. 새 기준이 나오면 새 주소의 새 페이지가 생기고,
+    자료실과 메뉴의 링크만 새 페이지로 바꾼다 (운영 원칙: 올린 글·페이지는 작성일 기준으로 둔다).
+    """
     years = available_years()
     latest = year or years[-1]
-    pages = [salary_calculator_page(latest)] + [salary_table_page(y) for y in years if y <= latest]
-    yearend_dir = Path(__file__).parent / "data"
-    yearend_years = sorted(int(p.stem.split("_")[1]) for p in yearend_dir.glob("yearend_*.yaml"))
-    pages += [yearend_calculator_page(y) for y in yearend_years if y in years]
-    cg_years = sorted(int(p.stem.split("_")[-1]) for p in yearend_dir.glob("capital_gains_*.yaml"))
+    pages = [salary_calculator_page(latest), salary_table_page(latest)]
+    data_dir = Path(__file__).parent / "data"
+    yearend_years = sorted(int(p.stem.split("_")[1]) for p in data_dir.glob("yearend_*.yaml"))
+    yearend_years = [y for y in yearend_years if y in years and y <= latest]
+    if yearend_years:
+        pages.append(yearend_calculator_page(yearend_years[-1]))
+    cg_years = sorted(int(p.stem.split("_")[-1]) for p in data_dir.glob("capital_gains_*.yaml"))
+    cg_years = [y for y in cg_years if y <= latest]
     if cg_years:
         pages.append(capital_gains_calculator_page(cg_years[-1]))
     return pages

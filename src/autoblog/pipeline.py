@@ -453,8 +453,9 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
     built = build_pages(year)
     site = app.cfg.site.url or app.cfg.publish.blogger.blog_url
     _add_page_nav(built, site)
+    registry = app.pages.load()
     if site:
-        built.append(_resources_page(built, site, app.cfg))
+        built.append(_resources_page(built, site, app.cfg, registry))
     if only:
         unknown = set(only) - {p.slug for p in built}
         if unknown:
@@ -467,10 +468,13 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
         return []
 
     publisher: Publisher = app.publisher_factory()
-    registry = app.pages.load()
     done = []
     for page in built:
         old = registry.get(page.slug, {})
+        if old.get("remote_id") and page.slug != "resources" and page.slug not in (only or []):
+            # 이미 올린 페이지는 그대로 둔다. 고쳐야 할 때(오류 수정 등)는 --only 로 직접 지정한다
+            app.say(f"이미 올린 페이지라 그대로 둡니다: {page.title} ({old.get('url', '')})")
+            continue
         try:
             out = publisher.upsert_page(page.title, page.html, old.get("remote_id"), slug=page.slug)
         except PublishError as e:
@@ -509,7 +513,7 @@ def _add_page_nav(pages: list, site_url: str) -> None:
             page.html = page.html[: -len("</div>")] + nav + "</div>"
 
 
-def _resources_page(pages: list, site_url: str, cfg: Config):
+def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | None = None):
     """자료실: 계산기·표를 한곳에 모은 페이지. 아래에 게시판(라벨) 바로가기도 붙인다."""
     import html as _html
     from urllib.parse import quote
@@ -527,11 +531,20 @@ def _resources_page(pages: list, site_url: str, cfg: Config):
         f'<span class="abc-sub">{_html.escape(b.description)}</span></li>'
         for b in cfg.site.board_list()
     )
+    latest = {pg.slug for pg in pages}
+    older = sorted(
+        (slug, e) for slug, e in (registry or {}).items()
+        if slug not in latest and slug != "resources" and e.get("url")
+    )
+    old_list = "".join(
+        f'<li><a href="{_html.escape(e["url"])}">{_html.escape(e.get("title", slug))}</a></li>' for slug, e in older
+    )
+    old_html = f"<h2>지난 기준 계산기·표</h2><ul>{old_list}</ul>" if old_list else ""
     body = (
         f'<div class="abc"><style>{_one_line_css(CSS)}</style>'
         "<p>연봉·세금 계산기와 표를 모았습니다. 모두 현행 법령 원문의 숫자로 계산하고, "
         "입력한 금액은 브라우저 안에서만 계산되어 저장되지 않습니다.</p>"
-        f"{cards}<h2>게시판</h2><ul>{boards}</ul></div>"
+        f"{cards}{old_html}<h2>게시판</h2><ul>{boards}</ul></div>"
     )
     return Page(slug="resources", title="자료실", html=_compact(body),
                 description="연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음")

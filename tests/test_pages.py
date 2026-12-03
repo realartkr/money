@@ -41,19 +41,41 @@ def test_pages_contain_calculator_and_full_table():
     assert "window.__ABC_SALARY_R__" in calc and "AutoblogSalary" in calc and "\n" not in calc
 
 
-def test_publish_pages_updates_same_page_next_time(make_app, project):
+def test_publish_pages_keeps_existing_pages(make_app, project):
+    """이미 올린 계산기·표는 다시 올리지 않고(작성일 기준으로 둠), 자료실만 새로 고친다."""
     app = make_app()
     pub = FakePagePublisher()
     app.publisher_factory = lambda: pub
     pipeline.publish_pages(app)
+    n = len(pub.calls)
+    assert all(pid is None for _, pid in pub.calls)
     pipeline.publish_pages(app)
-    n = len(pub.calls) // 2
-    first, second = pub.calls[:n], pub.calls[n:]
-    assert all(pid is None for _, pid in first)
-    assert [pid for _, pid in second] == [str(101 + k) for k in range(n)], "두 번째부터는 같은 페이지를 고쳐야 한다"
+    second = pub.calls[n:]
+    assert [t for t, _ in second] == ["자료실"], "두 번째에는 자료실만 고쳐야 한다"
+    assert second[0][1] is not None
     saved = json.loads((project / "data" / "pages.json").read_text(encoding="utf-8"))
     assert saved["salary-calculator"]["url"] == "https://my.blogspot.com/p/101.html"
     assert (project / "pages" / "salary-table-2026.html").exists()
+    # 오류 수정처럼 꼭 고쳐야 할 때는 이름을 지정하면 기존 페이지를 고친다
+    pipeline.publish_pages(app, only=["salary-calculator"])
+    assert pub.calls[-1] == ("연봉 실수령액 계산기 (2026년 기준)", "101")
+
+
+def test_salary_calculator_slug_is_versioned():
+    from autoblog.calc.pages import salary_calculator_slug
+
+    assert salary_calculator_slug(2026) == "salary-calculator"
+    assert salary_calculator_slug(2027) == "salary-calculator-2027"
+
+
+def test_resources_page_lists_older_versions(make_app, project):
+    app = make_app()
+    app.pages.save({"salary-table-2025": {"title": "2025년 연봉 실수령액 표", "url": "https://my.blogspot.com/p/salary-table-2025.html",
+                                          "remote_id": "9", "description": "d"}})
+    pipeline.publish_pages(app, upload=False)
+    html = (project / "pages" / "resources.html").read_text(encoding="utf-8")
+    assert "지난 기준 계산기·표" in html and "/p/salary-table-2025.html" in html
+    assert html.count('class="abc-card"') == 4
 
 
 def test_articles_may_link_to_own_calculator(make_app):
