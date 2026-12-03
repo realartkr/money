@@ -1,6 +1,6 @@
 ---
 id: m0008
-status: draft
+status: rejected
 title: '양도세 이렇게 바뀐다(국회 통과): 다주택 중과 완화, 10년 거주 공제 2,500만 원, 2028년 장기거주 공제'
 slug: capital-gains-tax-changes-2027
 category: 정부지원·세금

@@ -1,6 +1,6 @@
 ---
 id: m0007
-status: draft
+status: rejected
 title: 2027년 예산 825조 원 확정, 내년부터 달라지는 지원금·수당 총정리
 slug: budget-2027-benefits
 category: 정부지원·세금
