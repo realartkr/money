@@ -10,7 +10,7 @@
 //   steps     : 단계별 방법 (번호 + 제목 + 설명)
 //   checklist : 확인할 점 목록
 //   table     : 간단한 표 (head + rows)
-//   art       : 직접 그린 일러스트(SVG) 한 장 (art: 'art/파일.svg', caption 선택). cover 에도 art 를 주면 배경으로 깔린다
+//   art       : 일러스트 한 장 (art: 'art/파일.svg' 또는 'art/파일.jpg', caption 선택). cover 에도 art 를 주면 배경으로 깔린다
 //   shots     : 실제 화면 사진 1~2장 나란히 (items: [{src: 'raw/파일.png', label: '입력'}], src 는 cards.json 기준 경로)
 // 모든 숫자·문구는 cards.json 에 사람이 적는다 (그림이 내용을 지어내지 않는다).
 // 글꼴: Pretendard (OFL). 없으면 npm 에서 받아 ~/.fonts 에 설치한다.
@@ -74,8 +74,13 @@ function head(card) {
 let SPEC_DIR = '.';
 const dataUri = src => {
   const buf = fs.readFileSync(path.resolve(SPEC_DIR, src));
-  return `data:image/${/\.jpe?g$/i.test(src) ? 'jpeg' : 'png'};base64,${buf.toString('base64')}`;
+  const type = /\.jpe?g$/i.test(src) ? 'jpeg' : /\.webp$/i.test(src) ? 'webp' : 'png';
+  return `data:image/${type};base64,${buf.toString('base64')}`;
 };
+// art: SVG 면 그대로 넣고, 그림 파일(png·jpg·webp, 예: tools/gen_image.py 로 만든 것)이면 화면을 꽉 채워 깐다
+const artHtml = rel => /\.svg$/i.test(rel)
+  ? fs.readFileSync(path.resolve(SPEC_DIR, rel), 'utf8')
+  : `<img src="${dataUri(rel)}" style="width:100%;height:100%;object-fit:cover;display:block">`;
 
 const T = {
   shots(c) {
@@ -98,7 +103,7 @@ const T = {
 
   cover(c) {
     // c.art: cards.json 기준 SVG 일러스트 경로 → 배경 전체에 깔고 왼쪽에 어두운 그라데이션을 얹어 글씨를 읽기 쉽게
-    const art = c.art ? fs.readFileSync(path.resolve(SPEC_DIR, c.art), 'utf8') : '';
+    const art = c.art ? artHtml(c.art) : '';
     return `<style>
       .cover { width: ${W}px; height: 630px; padding: 70px 80px; color: #fff; position: relative; overflow: hidden;
                background: linear-gradient(135deg, ${C.brand} 0%, ${C.brandDark} 100%); display: flex; flex-direction: column; }
@@ -127,7 +132,7 @@ const T = {
 
   art(c) {
     // 일러스트 한 장 (+ 선택: 아래쪽 캡션)
-    const art = fs.readFileSync(path.resolve(SPEC_DIR, c.art), 'utf8');
+    const art = artHtml(c.art);
     return `<style>
       .artcard { width: ${W}px; height: 630px; position: relative; overflow: hidden; }
       .artcard svg { width: 100%; height: 100%; display: block; }
