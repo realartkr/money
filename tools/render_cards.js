@@ -121,7 +121,8 @@ const T = {
       .cover .bar { width: 120px; height: 10px; border-radius: 5px; background: ${C.accent}; margin: 30px 0 24px; }
       .cover .sub { font-size: 32px; font-weight: 500; opacity: .95; letter-spacing: -0.5px; line-height: 1.45;
                     text-shadow: ${art ? '0 2px 10px rgba(0,0,0,.35)' : 'none'}; }
-      .cover .site { position: absolute; right: 80px; top: 76px; font-size: 24px; font-weight: 700; opacity: .85; }
+      .cover .site { position: absolute; right: 80px; top: 76px; font-size: 24px; font-weight: 700; opacity: .85;
+                     text-shadow: ${art ? '0 1px 10px rgba(0,0,0,.65)' : 'none'}; }
       .cover .ring { position: absolute; right: -120px; bottom: -160px; width: 520px; height: 520px; border-radius: 50%;
                      border: 70px solid rgba(255,255,255,.07); z-index: 0; }
     </style>
