@@ -1,6 +1,6 @@
 ---
 id: m0018
-status: draft
+status: approved
 title: '농어촌 기본소득 19개 군 추가: 2027년 월 15만 원 받는 36개 군 명단·신청 조건·사용처'
 slug: rural-basic-income-2027
 category: 정부지원·세금
@@ -21,6 +21,7 @@ fact_check: []
 sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792215
 - https://realartstock.blogspot.com/2026/12/new-benefits-2027.html
+approved_at: '2026-12-04T10:10:44+09:00'
 ---
 
 ![농어촌 기본소득 19개 군 추가: 2027년부터 36개 군 주민 1인당 월 15만 원](../assets/posts/m0018/01-cover.jpg)
