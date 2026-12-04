@@ -1,6 +1,6 @@
 ---
 id: m0019
-status: approved
+status: published
 title: '제5차 국가철도망 계획안: GTX-D·E·F, 2·6호선·위례신사선 연장 등 75개 사업 103조 원'
 slug: national-railway-plan-5th
 category: 정부지원·세금
@@ -22,6 +22,10 @@ sources:
 - https://www.korea.kr/news/policyNewsView.do?newsId=148977224
 - https://www.law.go.kr/법령/철도의건설및철도시설유지관리에관한법률
 approved_at: '2026-12-05T01:44:11+09:00'
+published_at: '2026-12-05T01:44:30+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/national-railway-plan-5th.html
+remote_id: '8777568332076292973'
 ---
 
 ![제5차 국가철도망 계획안: GTX-D·E·F, 2·6호선·위례신사선 연장 등 75개 사업 103조 6천억 원](../assets/posts/m0019/01-cover.jpg)
