@@ -1,6 +1,6 @@
 ---
 id: m0020
-status: approved
+status: published
 title: '2027 청년월세 지원 월 20만 원: 소득 기준 274만 원으로 완화, 누가 새로 받나'
 slug: youth-rent-support-2027
 category: 정부지원·세금
@@ -26,6 +26,10 @@ sources:
 - https://www.korea.kr/news/customizedNewsView.do?newsId=148969545
 - https://realartstock.blogspot.com/2026/12/new-benefits-2027.html
 approved_at: '2026-12-05T19:37:01+09:00'
+published_at: '2026-12-05T19:37:20+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/youth-rent-support-2027.html
+remote_id: '8633537806965377431'
 ---
 
 ![2027 청년월세 지원: 소득 기준 274만 원, 월 최대 20만 원 최장 24개월](../assets/posts/m0020/01-cover.jpg)
