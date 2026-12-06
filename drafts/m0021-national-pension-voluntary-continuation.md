@@ -1,6 +1,6 @@
 ---
 id: m0021
-status: draft
+status: approved
 title: '국민연금 60세 넘어 더 내면 얼마 더 받나: 임의계속가입 조건·보험료와 출생연도별 받는 나이'
 slug: national-pension-voluntary-continuation
 category: 정부지원·세금
@@ -22,6 +22,7 @@ sources:
 - https://www.law.go.kr/법령/국민연금법
 - https://www.law.go.kr/법령/국민연금법시행령
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156791996
+approved_at: '2026-12-06T14:23:15+09:00'
 ---
 
 ![국민연금 60세 넘어 더 내면 얼마 더 받나: 임의계속가입 조건·보험료·출생연도별 받는 나이](../assets/posts/m0021/01-cover.jpg)
