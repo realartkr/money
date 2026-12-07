@@ -1,6 +1,6 @@
 ---
 id: m0023
-status: approved
+status: published
 title: '학교 방문 사전예약제 시행: 학부모·외부인이 학교 갈 때 달라지는 점 (2026 학교 안전 강화 방안)'
 slug: school-visit-reservation-safety-plan
 category: 정부지원·세금
@@ -24,6 +24,10 @@ sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792527
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792522
 approved_at: '2026-12-07T22:06:06+09:00'
+published_at: '2026-12-07T22:06:32+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/school-visit-reservation-safety-plan.html
+remote_id: '4987448896485372547'
 ---
 
 ![학교 갈 때 사전 방문 예약, 이렇게 달라집니다](../assets/posts/m0023/01-cover.jpg)
