@@ -178,3 +178,13 @@ class BloggerPublisher:
         b = self.blog()
         posts = (b.get("posts") or {}).get("totalItems", 0)
         return f"연결 성공: '{b.get('name', '')}' ({b.get('url', '')}, 글 {posts}개)"
+
+    def stats(self) -> str:
+        """블로그 전체 조회수 (최근 7일·30일·전체). 읽기만 한다. 글별 조회수는 블로거 API 가 주지 않는다."""
+        blog_id = self.blog()["id"]
+        data = self._api(
+            "GET", f"/blogs/{blog_id}/pageviews", params=[("range", "7DAYS"), ("range", "30DAYS"), ("range", "all")]
+        )
+        names = {"SEVEN_DAYS": "최근 7일", "THIRTY_DAYS": "최근 30일", "ALL_TIME": "전체"}
+        parts = [f"{names.get(c.get('timeRange'), c.get('timeRange'))} {int(c.get('count', 0)):,}회" for c in data.get("counts") or []]
+        return "조회수: " + (", ".join(parts) if parts else "자료 없음")

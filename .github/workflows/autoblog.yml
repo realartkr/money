@@ -21,7 +21,7 @@ on:
         description: "실행할 명령"
         type: choice
         default: run
-        options: [run, plan, write, publish, update, check, pages, unpublish]
+        options: [run, plan, write, publish, update, check, stats, pages, unpublish]
       only:
         description: "pages: 이 페이지만 올리기 (예: salary-calculator) / update: 고칠 글 id (예: m0001,m0002) / unpublish: 내릴 글 id (예: t0001)"
         type: string

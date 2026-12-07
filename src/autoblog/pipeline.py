@@ -431,6 +431,14 @@ def check_connection(app: App) -> None:
     app.say(f"[{publisher.name}] {publisher.check()}")
 
 
+def show_stats(app: App) -> None:
+    """블로그 조회수를 보여 준다. 읽기만 하고 아무것도 바꾸지 않는다."""
+    publisher: Publisher = app.publisher_factory()
+    if not hasattr(publisher, "stats"):
+        raise PublishError(f"{publisher.name} 발행처는 조회수를 볼 수 없습니다.")
+    app.say(f"[{publisher.name}] {publisher.stats()}")
+
+
 # ───────────────────────── 6. 계산기·표 고정 페이지 ─────────────────────────
 
 

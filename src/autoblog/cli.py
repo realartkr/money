@@ -119,6 +119,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("run", help="하루치 자동 실행")
     sub.add_parser("usage", help="API 사용액 보기")
     sub.add_parser("check", help="발행처 연결 확인")
+    sub.add_parser("stats", help="블로그 조회수 보기 (읽기 전용)")
     p = sub.add_parser("pages", help="계산기·연봉표 페이지 만들기/올리기")
     p.add_argument("action", choices=["build", "publish"], help="build: 파일만 만들기, publish: 블로그에 올리기")
     p.add_argument("--year", type=int, help="기준 연도 (기본: 가장 최신)")
@@ -153,6 +154,8 @@ def main(argv: list[str] | None = None) -> int:
             cmd_usage(app)
         elif args.cmd == "check":
             pipeline.check_connection(app)
+        elif args.cmd == "stats":
+            pipeline.show_stats(app)
         elif args.cmd == "pages":
             only = [x.strip() for x in args.only.split(",") if x.strip()]
             pipeline.publish_pages(app, upload=args.action == "publish", year=args.year, only=only)
