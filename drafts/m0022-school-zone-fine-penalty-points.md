@@ -27,6 +27,7 @@ published_at: '2026-12-07T10:06:58+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/school-zone-fine-penalty-points.html
 remote_id: '9114397301747619342'
+updated_at: '2026-12-07T12:05:40+09:00'
 ---
 
 ![스쿨존 과태료·범칙금·벌점 2배 기준 한눈에](../assets/posts/m0022/01-cover.jpg)
