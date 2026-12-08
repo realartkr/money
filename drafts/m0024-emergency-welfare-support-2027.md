@@ -1,6 +1,6 @@
 ---
 id: m0024
-status: approved
+status: published
 title: 긴급복지 생계지원금 얼마? 신청 조건·소득 기준·금액 총정리 (2027년 4인 204만 원, 30만 원 우선드림)
 slug: emergency-welfare-support-2027
 category: 정부지원·세금
@@ -27,6 +27,10 @@ sources:
 - https://www.law.go.kr/법령/긴급복지지원법시행령
 - https://www.law.go.kr/행정규칙/긴급지원지원금액및재산의합계액기준
 approved_at: '2026-12-08T15:40:41+09:00'
+published_at: '2026-12-08T15:41:18+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/emergency-welfare-support-2027.html
+remote_id: '3769724320087173742'
 ---
 
 ![긴급복지 생계지원금, 얼마 받을 수 있나](../assets/posts/m0024/01-cover.jpg)
