@@ -1,6 +1,6 @@
 ---
 id: m0025
-status: approved
+status: published
 title: 페이코 개인정보 유출 606만 명, 나도 해당될까? 확인 방법과 명의도용 막는 법 총정리
 slug: payco-data-breach-what-to-do
 category: IT·전자기기
@@ -28,6 +28,10 @@ sources:
 - https://www.law.go.kr/법령/개인정보보호법
 - https://www.law.go.kr/법령/주민등록법
 approved_at: '2026-12-09T07:15:18+09:00'
+published_at: '2026-12-09T07:15:41+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/payco-data-breach-what-to-do.html
+remote_id: '5925898227815963211'
 ---
 
 ![페이코 개인정보 유출, 지금 해야 할 일](../assets/posts/m0025/01-cover.jpg)
