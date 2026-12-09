@@ -137,6 +137,8 @@ def test_blogger_new_page_gets_english_address_then_korean_title():
             return httpx2.Response(200, json={"access_token": "AT"})
         if req.url.path.endswith("/byurl"):
             return httpx2.Response(200, json={"id": "7"})
+        if req.method == "GET" and req.url.path.endswith("/pages"):
+            return httpx2.Response(200, json={"items": [{"id": "9", "url": "https://my.blogspot.com/p/other.html"}]})
         body = json.loads(req.content)
         seen.append((req.method, req.url.path, body["title"]))
         return httpx2.Response(200, json={"id": "55", "url": "https://my.blogspot.com/p/salary-calculator.html"})
@@ -218,3 +220,57 @@ def test_info_pages_published_but_not_listed_as_calculators(make_app, project):
     assert [t for t, _ in pub.calls[n:]] == ["자료실"]
     resources = (project / "pages" / "resources.html").read_text(encoding="utf-8")
     assert "지난 기준 계산기·표" not in resources
+
+
+def _page_blogger(existing, created_url="https://my.blogspot.com/p/privacy-policy.html"):
+    seen = []
+
+    def handler(req):
+        if "oauth2" in str(req.url):
+            return httpx2.Response(200, json={"access_token": "AT"})
+        if req.url.path.endswith("/byurl"):
+            return httpx2.Response(200, json={"id": "7"})
+        seen.append((req.method, req.url.path))
+        if req.method == "GET" and req.url.path.endswith("/pages"):
+            assert ("status", "draft") in req.url.params.multi_items()
+            return httpx2.Response(200, json={"items": existing})
+        return httpx2.Response(200, json={"id": "55", "url": created_url})
+
+    pub = BloggerPublisher(BloggerConfig(blog_url="https://my.blogspot.com"), "a", "b", "c",
+                           transport=httpx2.MockTransport(handler))
+    return pub, seen
+
+
+def test_blogger_refuses_new_page_when_address_taken():
+    import pytest as _pytest
+    from autoblog.publishers import PublishError
+
+    # 관리 화면에서 직접 만든 같은 주소 페이지가 있으면 새로 만들지 않는다 (중복 페이지 방지)
+    pub, seen = _page_blogger([{"id": "481", "title": "개인정보처리방침", "url": "https://my.blogspot.com/p/privacy-policy.html"}])
+    with _pytest.raises(PublishError, match="이미 같은 주소의 페이지"):
+        pub.upsert_page("개인정보 처리방침", "<p>x</p>", slug="privacy-policy")
+    assert not any(m == "POST" for m, _ in seen)
+
+
+def test_blogger_reverts_page_created_at_suffixed_address():
+    import pytest as _pytest
+    from autoblog.publishers import PublishError
+
+    pub, seen = _page_blogger([], created_url="https://my.blogspot.com/p/privacy-policy_0163.html")
+    with _pytest.raises(PublishError, match="초안으로 되돌렸습니다"):
+        pub.upsert_page("개인정보 처리방침", "<p>x</p>", slug="privacy-policy")
+    assert ("POST", "/blogger/v3/blogs/7/pages/55/revert") in seen
+    assert not any(m == "PUT" for m, _ in seen)
+
+
+def test_unpublish_page_by_slug_or_id(make_app):
+    app = make_app()
+    pub, seen = _page_blogger([])
+    app.publisher_factory = lambda: pub
+    app.pages.save({"privacy-policy": {"title": "p", "url": "https://my.blogspot.com/p/privacy-policy.html", "remote_id": "481"}})
+    pipeline.unpublish(app, "page:5112")  # 목록에 없는 중복 페이지는 id 로 내린다
+    pipeline.unpublish(app, "page:privacy-policy")
+    assert [p for m, p in seen if m == "POST"] == ["/blogger/v3/blogs/7/pages/5112/revert", "/blogger/v3/blogs/7/pages/481/revert"]
+    reg = app.pages.load()["privacy-policy"]
+    assert reg["status"] == "unpublished"
+    assert app.pages.published() == []

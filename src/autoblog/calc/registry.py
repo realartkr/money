@@ -25,4 +25,4 @@ class PageRegistry:
 
     def published(self) -> list[dict]:
         """주소가 있는(실제로 올라간) 페이지들."""
-        return [dict(slug=k, **v) for k, v in self.load().items() if v.get("url")]
+        return [dict(slug=k, **v) for k, v in self.load().items() if v.get("url") and v.get("status") != "unpublished"]

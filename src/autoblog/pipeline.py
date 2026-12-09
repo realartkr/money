@@ -281,7 +281,9 @@ def approve(app: App, key: str, force: bool = False) -> Draft:
 
 
 def unpublish(app: App, key: str) -> Draft:
-    """올린 글을 블로그에서 내린다."""
+    """올린 글을 블로그에서 내린다. 'page:<페이지 이름 또는 id>' 면 고정 페이지를 내린다."""
+    if key.startswith("page:"):
+        return unpublish_page(app, key[len("page:"):])
     draft = app.drafts.find(key)
     if draft.status != "published" or not draft.meta.get("remote_id"):
         raise ValueError(f"{draft.id} 는 블로그에 올라간 글이 아닙니다 (상태: {draft.status}).")
@@ -292,6 +294,24 @@ def unpublish(app: App, key: str) -> Draft:
     draft.save()
     app.say(f"[{draft.id}] 블로그에서 내렸습니다: {draft.title}")
     return draft
+
+
+def unpublish_page(app: App, key: str) -> None:
+    """고정 페이지를 내린다 (초안으로 되돌림). key: data/pages.json 의 페이지 이름 또는 블로거 페이지 id."""
+    registry = app.pages.load()
+    slug = key if key in registry else next((s for s, v in registry.items() if str(v.get("remote_id")) == key), None)
+    remote_id = str(registry[slug]["remote_id"]) if slug else key
+    if not remote_id.isdigit():
+        raise ValueError(f"내릴 페이지를 찾지 못했습니다: {key} (페이지 이름 또는 숫자 id 를 주세요)")
+    publisher = app.publisher_factory()
+    if not hasattr(publisher, "unpublish_page"):
+        raise ValueError(f"{publisher.name} 발행처는 페이지 내리기를 지원하지 않습니다")
+    publisher.unpublish_page(remote_id)
+    if slug:
+        registry[slug]["status"] = "unpublished"
+        registry[slug]["unpublished_at"] = now_kst().isoformat()
+        app.pages.save(registry)
+    app.say(f"페이지를 블로그에서 내렸습니다 (초안으로 되돌림): {slug or ''} id {remote_id}".replace("  ", " "))
 
 
 def reject(app: App, key: str) -> Draft:

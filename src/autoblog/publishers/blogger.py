@@ -162,17 +162,48 @@ class BloggerPublisher:
         if page_id:
             page = self._api("PUT", f"/blogs/{blog_id}/pages/{page_id}", json=body)
         elif slug:
+            # 같은 주소의 페이지가 이미 있으면(관리 화면에서 직접 만든 것 포함) 새로 만들지 않는다.
+            # 그대로 만들면 블로거가 '/p/slug_0123.html' 처럼 다른 주소로 중복 페이지를 만든다.
+            taken = self._page_at(blog_id, slug)
+            if taken:
+                raise PublishError(
+                    f"블로그에 이미 같은 주소의 페이지가 있어 새로 만들지 않았습니다: {taken.get('url')} "
+                    f"(id {taken.get('id')}, 제목 '{taken.get('title')}'). 그 페이지를 고치려면 data/pages.json 의 "
+                    f"'{slug}' 항목에 이 id 와 주소를 적은 뒤 다시 실행하세요."
+                )
             first = dict(body, title=slug.replace("-", " "))
             page = self._api("POST", f"/blogs/{blog_id}/pages", params={"isDraft": "false"}, json=first)
+            if f"/p/{slug}_" in page.get("url", ""):
+                # 목록에서 못 본 같은 주소 페이지가 있었다는 뜻 → 방금 만든 중복을 바로 내린다
+                self._api("POST", f"/blogs/{blog_id}/pages/{page['id']}/revert")
+                raise PublishError(
+                    f"'/p/{slug}.html' 주소가 이미 쓰이고 있어 블로거가 다른 주소({page.get('url')})를 줬습니다. "
+                    "중복을 막으려고 방금 만든 페이지는 초안으로 되돌렸습니다."
+                )
             page = self._api("PUT", f"/blogs/{blog_id}/pages/{page['id']}", json=dict(body, id=page["id"]))
         else:
             page = self._api("POST", f"/blogs/{blog_id}/pages", params={"isDraft": "false"}, json=body)
         return {"url": page.get("url", ""), "remote_id": page.get("id")}
 
+    def _page_at(self, blog_id: str, slug: str) -> dict | None:
+        """'/p/{slug}.html' 주소를 쓰는 페이지(게시·초안 모두)가 있으면 돌려준다."""
+        data = self._api(
+            "GET", f"/blogs/{blog_id}/pages", params=[("status", "live"), ("status", "draft"), ("fetchBodies", "false")]
+        )
+        for page in data.get("items") or []:
+            if (page.get("url") or "").endswith(f"/p/{slug}.html"):
+                return page
+        return None
+
     def unpublish(self, remote_id: str) -> None:
         """올린 글을 블로그에서 내린다 (블로거 '초안'으로 되돌림. 블로거 관리 화면에서 다시 게시할 수 있다)."""
         blog_id = self.blog()["id"]
         self._api("POST", f"/blogs/{blog_id}/posts/{remote_id}/revert")
+
+    def unpublish_page(self, remote_id: str) -> None:
+        """고정 페이지를 블로그에서 내린다 (초안으로 되돌림. 블로거 관리 화면 '페이지'에서 다시 게시할 수 있다)."""
+        blog_id = self.blog()["id"]
+        self._api("POST", f"/blogs/{blog_id}/pages/{remote_id}/revert")
 
     def check(self) -> str:
         b = self.blog()
