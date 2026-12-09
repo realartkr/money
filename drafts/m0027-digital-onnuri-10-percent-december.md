@@ -26,6 +26,7 @@ published_at: '2026-12-09T22:55:14+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/digital-onnuri-10-percent-december.html
 remote_id: '4089826735974355030'
+updated_at: '2026-12-09T23:07:56+09:00'
 ---
 
 ![디지털 온누리상품권 10% 특별할인, 12월 31일까지](../assets/posts/m0027/01-cover.jpg)
