@@ -32,6 +32,7 @@ published_at: '2026-12-09T10:06:55+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/lease-renewal-right-used-expiry-2027.html
 remote_id: '9158951512347041857'
+updated_at: '2026-12-09T14:51:01+09:00'
 ---
 
 ![계약갱신권 다 쓴 전세, 만기 때 할 일](../assets/posts/m0026/01-cover.jpg)
