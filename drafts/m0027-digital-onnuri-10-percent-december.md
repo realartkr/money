@@ -1,6 +1,6 @@
 ---
 id: m0027
-status: approved
+status: published
 title: 디지털 온누리상품권 10% 특별할인 12월 31일까지, 200만 원어치 183만 원에 사는 법 (한도·주의점)
 slug: digital-onnuri-10-percent-december
 category: 생활비 절약
@@ -22,6 +22,10 @@ sources:
 - https://www.law.go.kr/법령/전통시장및상점가육성을위한특별법
 - https://www.law.go.kr/법령/전통시장및상점가육성을위한특별법시행령
 approved_at: '2026-12-09T22:54:49+09:00'
+published_at: '2026-12-09T22:55:14+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/digital-onnuri-10-percent-december.html
+remote_id: '4089826735974355030'
 ---
 
 ![디지털 온누리상품권 10% 특별할인, 12월 31일까지](../assets/posts/m0027/01-cover.jpg)
