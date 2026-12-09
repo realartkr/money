@@ -60,8 +60,8 @@ def _one_line_css(src: str) -> str:
 
 
 CSS = """
-.abc{--abc-ink:#1f2328;--abc-sub:#59636e;--abc-line:#d8dee4;--abc-soft:#f4f6f8;--abc-accent:#0b6bcb;--abc-good:#1a7f37;
- color:var(--abc-ink);background:#fff;font-size:16px;line-height:1.7;max-width:880px;margin:0 auto;padding:4px 0}
+.abc{--abc-page:#ececec;--abc-ink:#1f2328;--abc-sub:#59636e;--abc-line:#d8dee4;--abc-soft:#f4f6f8;--abc-accent:#0b6bcb;--abc-good:#1a7f37;
+ color:var(--abc-ink);background:transparent;font-size:16px;line-height:1.7;max-width:880px;margin:0 auto;padding:4px 0}
 .abc *{box-sizing:border-box}
 .abc h2{font-size:1.25em;margin:1.6em 0 .6em}
 .abc p,.abc li{color:var(--abc-ink)}
@@ -75,7 +75,7 @@ CSS = """
 .abc .abc-hint{color:var(--abc-sub);font-size:.85em;margin-top:2px;min-height:1.3em}
 .abc button{font-size:16px;font-weight:700;padding:12px 18px;border:0;border-radius:8px;background:var(--abc-accent);color:#fff;cursor:pointer;margin-top:12px;width:100%}
 .abc .abc-big{font-size:2em;font-weight:800;color:var(--abc-good);margin:4px 0}
-.abc .abc-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--abc-line);border-radius:10px}
+.abc .abc-tablewrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--abc-line);border-radius:10px;background:#fff}
 .abc table{border-collapse:collapse;width:100%;font-size:.9em;font-variant-numeric:tabular-nums}
 .abc th,.abc td{padding:7px 9px;border-bottom:1px solid var(--abc-line);text-align:right;white-space:nowrap}
 .abc th{background:var(--abc-soft);position:sticky;top:0;font-weight:700}
@@ -86,7 +86,7 @@ CSS = """
 .abc .abc-jump{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
 .abc .abc-jump a{font-size:.85em;padding:4px 10px;border:1px solid var(--abc-line);border-radius:999px;text-decoration:none;color:var(--abc-accent)}
 .abc .abc-note{background:var(--abc-soft);border-radius:10px;padding:12px 14px;font-size:.92em}
-.abc .abc-search{position:sticky;top:0;z-index:5;background:#fff;padding:8px 0 0}
+.abc .abc-search{position:sticky;top:0;z-index:5;background:var(--abc-page);padding:8px 0 0}
 .abc .abc-seg{display:flex;gap:6px;margin-bottom:6px}
 .abc .abc-seg button{margin:0;width:auto;flex:1;padding:6px 8px;font-size:14px;background:var(--abc-soft);color:var(--abc-ink);border:1px solid var(--abc-line)}
 .abc .abc-seg button[aria-pressed=true]{background:var(--abc-accent);color:#fff;border-color:var(--abc-accent)}
@@ -96,7 +96,7 @@ CSS = """
 .abc .abc-searchrow button{margin:0;width:auto;padding:8px 18px}
 .abc .abc-found{font-size:.88em;line-height:1.5;color:var(--abc-sub);margin:4px 0 6px;min-height:1.5em}
 .abc .abc-found b{color:var(--abc-ink)}
-.abc .abc-headwrap{display:none;overflow:hidden;border:1px solid var(--abc-line);border-bottom:0;border-radius:10px 10px 0 0}
+.abc .abc-headwrap{display:none;overflow:hidden;border:1px solid var(--abc-line);border-bottom:0;border-radius:10px 10px 0 0;background:#fff}
 .abc .abc-headwrap table{table-layout:fixed}
 .abc.abc-js .abc-headwrap{display:block}
 .abc.abc-js #abc-box{border-top:0;border-radius:0 0 10px 10px}
