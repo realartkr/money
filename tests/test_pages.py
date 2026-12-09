@@ -191,3 +191,30 @@ def test_page_scripts_are_ascii_only():
         for script in re.findall(r"<script[^>]*>(.*?)</script>", page.html, flags=re.DOTALL):
             assert script.isascii(), page.slug
     assert _js_ascii('a="상·하한 − 😀"') == 'a="\\uc0c1\\u00b7\\ud558\\ud55c \\u2212 \\ud83d\\ude00"'
+
+
+def test_info_pages_published_but_not_listed_as_calculators(make_app, project):
+    """site_pages/ 의 안내 페이지(개인정보 처리방침 등)도 고정 페이지로 올리되, 계산기 바로가기·카드에는 넣지 않는다."""
+    (project / "site_pages").mkdir()
+    (project / "site_pages" / "privacy-policy.html").write_text(
+        "<!-- title: 개인정보 처리방침 -->\n<!-- description: 안내 -->\n<p>첫 문단</p>\n<h2>1. 항목</h2>\n<p>내용</p>\n",
+        encoding="utf-8",
+    )
+    app = make_app()
+    pub = FakePagePublisher()
+    app.publisher_factory = lambda: pub
+    pipeline.publish_pages(app)
+    assert ("개인정보 처리방침", None) in pub.calls
+    html = (project / "pages" / "privacy-policy.html").read_text(encoding="utf-8")
+    assert "<!--" not in html and "\n" not in html.strip() and "다른 계산기" not in html
+    resources = (project / "pages" / "resources.html").read_text(encoding="utf-8")
+    assert "블로그 안내" in resources and "개인정보 처리방침" in resources
+    assert resources.count('class="abc-card"') == 4
+    calc = (project / "pages" / "salary-calculator.html").read_text(encoding="utf-8")
+    assert "privacy-policy" not in calc
+    # 두 번째 실행 때 안내 페이지는 이미 올렸으므로 그대로 두고, 자료실의 '지난 기준' 목록에도 넣지 않는다
+    n = len(pub.calls)
+    pipeline.publish_pages(app)
+    assert [t for t, _ in pub.calls[n:]] == ["자료실"]
+    resources = (project / "pages" / "resources.html").read_text(encoding="utf-8")
+    assert "지난 기준 계산기·표" not in resources

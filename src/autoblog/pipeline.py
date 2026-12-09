@@ -462,8 +462,10 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
     site = app.cfg.site.url or app.cfg.publish.blogger.blog_url
     _add_page_nav(built, site)
     registry = app.pages.load()
+    info = _info_pages(app.cfg.root)
     if site:
-        built.append(_resources_page(built, site, app.cfg, registry))
+        built.append(_resources_page(built, site, app.cfg, registry, info))
+    built.extend(info)
     if only:
         unknown = set(only) - {p.slug for p in built}
         if unknown:
@@ -521,8 +523,29 @@ def _add_page_nav(pages: list, site_url: str) -> None:
             page.html = page.html[: -len("</div>")] + nav + "</div>"
 
 
-def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | None = None):
-    """자료실: 계산기·표를 한곳에 모은 페이지. 아래에 게시판(라벨) 바로가기도 붙인다."""
+def _info_pages(root) -> list:
+    """블로그 안내 페이지(개인정보 처리방침 등): site_pages/<slug>.html 을 고정 페이지로 올린다.
+
+    파일 맨 위 주석에 제목과 설명을 적는다: <!-- title: 개인정보 처리방침 --> <!-- description: ... -->
+    계산기가 아니므로 '다른 계산기' 바로가기나 자료실 카드에는 넣지 않고, 자료실 아래 '블로그 안내'에만 링크한다.
+    """
+    from .calc.pages import CSS, Page, _compact, _one_line_css
+
+    folder = root / "site_pages"
+    pages = []
+    for f in sorted(folder.glob("*.html")) if folder.is_dir() else []:
+        text = f.read_text(encoding="utf-8")
+        meta = dict(re.findall(r"<!--\s*(title|description):\s*(.*?)\s*-->", text))
+        if not meta.get("title"):
+            raise ValueError(f"site_pages/{f.name} 맨 위에 <!-- title: 제목 --> 이 없습니다")
+        body = re.sub(r"<!--.*?-->", "", text, flags=re.S).strip()
+        html = _compact(f'<div class="abc"><style>{_one_line_css(CSS)}</style>{body}</div>')
+        pages.append(Page(slug=f.stem, title=meta["title"], html=html, description=meta.get("description", "")))
+    return pages
+
+
+def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | None = None, info: list | None = None):
+    """자료실: 계산기·표를 한곳에 모은 페이지. 아래에 게시판(라벨)과 블로그 안내(개인정보 처리방침 등) 바로가기도 붙인다."""
     import html as _html
     from urllib.parse import quote
 
@@ -540,19 +563,27 @@ def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | No
         for b in cfg.site.board_list()
     )
     latest = {pg.slug for pg in pages}
+    info = info or []
+    info_slugs = {pg.slug for pg in info}
     older = sorted(
         (slug, e) for slug, e in (registry or {}).items()
-        if slug not in latest and slug != "resources" and e.get("url")
+        if slug not in latest and slug not in info_slugs and slug != "resources" and e.get("url")
     )
     old_list = "".join(
         f'<li><a href="{_html.escape(e["url"])}">{_html.escape(e.get("title", slug))}</a></li>' for slug, e in older
     )
     old_html = f"<h2>지난 기준 계산기·표</h2><ul>{old_list}</ul>" if old_list else ""
+    info_list = "".join(
+        f'<li><a href="{_html.escape((registry or {}).get(pg.slug, {}).get("url") or f"{base}/p/{pg.slug}.html")}">'
+        f"{_html.escape(pg.title)}</a></li>"
+        for pg in info
+    )
+    info_html = f"<h2>블로그 안내</h2><ul>{info_list}</ul>" if info_list else ""
     body = (
         f'<div class="abc"><style>{_one_line_css(CSS)}</style>'
         "<p>연봉·세금 계산기와 표를 모았습니다. 모두 현행 법령 원문의 숫자로 계산하고, "
         "입력한 금액은 브라우저 안에서만 계산되어 저장되지 않습니다.</p>"
-        f"{cards}{old_html}<h2>게시판</h2><ul>{boards}</ul></div>"
+        f"{cards}{old_html}<h2>게시판</h2><ul>{boards}</ul>{info_html}</div>"
     )
     return Page(slug="resources", title="자료실", html=_compact(body),
                 description="연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음")
