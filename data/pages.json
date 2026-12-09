@@ -32,13 +32,20 @@
     "description": "연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음",
     "url": "https://realartstock.blogspot.com/p/resources.html",
     "remote_id": "2143649511418789586",
-    "updated_at": "2026-12-09T23:17:48+09:00"
+    "updated_at": "2026-12-09T23:38:44+09:00"
   },
   "privacy-policy": {
     "title": "개인정보처리방침",
-    "description": "생활 정보 노트가 방문자 정보를 어떻게 다루는지, 광고 쿠키와 문의 양식 안내",
+    "description": "생활 정보 노트가 방문자 정보를 어떻게 다루는지, 광고 쿠키·제휴 링크·문의 방법 안내",
     "url": "https://realartstock.blogspot.com/p/privacy-policy.html",
     "remote_id": "481096468947064458",
-    "updated_at": "2026-12-09T23:17:51+09:00"
+    "updated_at": "2026-12-09T23:38:48+09:00"
+  },
+  "contact": {
+    "title": "문의하기",
+    "description": "생활 정보 노트 운영자에게 글 오류 제보, 계산기 문의, 개인정보 요청을 보내는 곳",
+    "url": "https://realartstock.blogspot.com/p/contact.html",
+    "remote_id": "4381324536715353984",
+    "updated_at": "2026-12-09T23:38:47+09:00"
   }
 }
