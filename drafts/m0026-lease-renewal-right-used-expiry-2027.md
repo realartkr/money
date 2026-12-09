@@ -1,6 +1,6 @@
 ---
 id: m0026
-status: approved
+status: published
 title: 계약갱신권 이미 썼다면? 2027년 전세 만기 때 보증금 인상 한도·묵시적 갱신·이사 체크리스트
 slug: lease-renewal-right-used-expiry-2027
 category: 생활비 절약
@@ -28,6 +28,10 @@ sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156407863
 - https://mt.co.kr/economy/2026/11/26/2026112609240771689
 approved_at: '2026-12-09T10:06:25+09:00'
+published_at: '2026-12-09T10:06:55+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/lease-renewal-right-used-expiry-2027.html
+remote_id: '9158951512347041857'
 ---
 
 ![계약갱신권 다 쓴 전세, 만기 때 할 일](../assets/posts/m0026/01-cover.jpg)
