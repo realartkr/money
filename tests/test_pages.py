@@ -29,7 +29,8 @@ def test_man_format():
 
 def test_pages_contain_calculator_and_full_table():
     pages = {p.slug: p for p in build_pages(2026)}
-    assert set(pages) == {"salary-calculator", "salary-table-2026", "yearend-calculator-2026", "capital-gains-calculator-2026"}
+    assert set(pages) == {"salary-calculator", "salary-table-2026", "yearend-calculator-2026", "capital-gains-calculator-2026",
+                          "lotto-tax-calculator"}
     cg = pages["capital-gains-calculator-2026"].html
     assert "AutoblogCapitalGains" in cg and "중과 유예가 끝났습니다" in cg and "\n" not in cg
     ye = pages["yearend-calculator-2026"].html
@@ -75,7 +76,7 @@ def test_resources_page_lists_older_versions(make_app, project):
     pipeline.publish_pages(app, upload=False)
     html = (project / "pages" / "resources.html").read_text(encoding="utf-8")
     assert "지난 기준 계산기·표" in html and "/p/salary-table-2025.html" in html
-    assert html.count('class="abc-card"') == 4
+    assert html.count('class="abc-card"') == 5
 
 
 def test_articles_may_link_to_own_calculator(make_app):
@@ -179,7 +180,7 @@ def test_resources_page_lists_calculators_and_boards(make_app, project):
     pipeline.publish_pages(app, only=["resources"])
     assert [t for t, _ in pub.calls] == ["자료실"]
     html = (project / "pages" / "resources.html").read_text(encoding="utf-8")
-    assert html.count('class="abc-card"') == 4
+    assert html.count('class="abc-card"') == 5
     assert "/search/label/%EC%A0%95%EB%B6%80%EC%A7%80%EC%9B%90%C2%B7%EC%84%B8%EA%B8%88" in html  # 정부지원·세금
 
 
@@ -211,7 +212,7 @@ def test_info_pages_published_but_not_listed_as_calculators(make_app, project):
     assert "<!--" not in html and "\n" not in html.strip() and "다른 계산기" not in html
     resources = (project / "pages" / "resources.html").read_text(encoding="utf-8")
     assert "블로그 안내" in resources and "개인정보 처리방침" in resources
-    assert resources.count('class="abc-card"') == 4
+    assert resources.count('class="abc-card"') == 5
     calc = (project / "pages" / "salary-calculator.html").read_text(encoding="utf-8")
     assert "privacy-policy" not in calc
     # 두 번째 실행 때 안내 페이지는 이미 올렸으므로 그대로 두고, 자료실의 '지난 기준' 목록에도 넣지 않는다
@@ -274,3 +275,21 @@ def test_unpublish_page_by_slug_or_id(make_app):
     reg = app.pages.load()["privacy-policy"]
     assert reg["status"] == "unpublished"
     assert app.pages.published() == []
+
+
+def test_lotto_tax_compute_matches_law_examples():
+    from autoblog.calc.lotto import compute
+
+    assert compute(2_000_000)["total"] == 0
+    r = compute(2_500_000)
+    assert (r["tax"], r["local_tax"], r["net"]) == (500_000, 50_000, 1_950_000)
+    r = compute(2_000_000_000)
+    assert (r["tax"], r["local_tax"], r["net"]) == (570_000_000, 57_000_000, 1_373_000_000)
+    assert compute(2_000_000_000, 1_000)["tax"] == 569_999_700
+
+
+def test_lotto_calculator_page_is_built():
+    from autoblog.calc.pages import build_pages
+
+    page = next(p for p in build_pages() if p.slug == "lotto-tax-calculator")
+    assert "AutoblogLotto" in page.html and "\n" not in page.html

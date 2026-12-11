@@ -19,6 +19,7 @@ from .capital_gains import compute as cg_compute
 from .capital_gains import load_capital_gains
 from .yearend import compute as yearend_compute
 from .yearend import load_yearend
+from . import lotto as lotto_calc
 
 ASSETS = Path(__file__).parent / "assets"
 
@@ -745,6 +746,123 @@ CG_UI_JS = """
 """
 
 
+# ───────────────────────── 로또·복권 당첨금 실수령액 계산기 ─────────────────────────
+
+
+def lotto_calculator_page() -> Page:
+    L = lotto_calc
+    js = _one_line_js((ASSETS / "lotto.js").read_text(encoding="utf-8"))
+    ui_js = _one_line_js(LOTTO_UI_JS)
+    examples = [50_000, 2_000_000, 2_500_000, 50_000_000, 100_000_000, 300_000_000, 1_000_000_000,
+                2_000_000_000, 3_000_000_000]
+    rows = "".join(
+        f"<tr><td>{man(r['prize']) if r['prize'] >= 10_000 else won(r['prize']) + '원'}</td><td>{won(r['total'])}원</td>"
+        f"<td class=\"abc-net\">{won(r['net'])}원</td><td>{r['rate']:.1f}%</td></tr>"
+        for r in (L.compute(x) for x in examples)
+    )
+    chips = "".join(
+        f'<a data-v="{v}">{label}</a>'
+        for v, label in [(50_000, "5만 원"), (1_500_000, "150만 원"), (50_000_000, "5,000만 원"),
+                         (1_000_000_000, "10억 원"), (2_000_000_000, "20억 원"), (3_000_000_000, "30억 원")]
+    )
+    ex1 = L.compute(2_000_000_000)
+    sources = "".join(
+        f'<li><a href="{html.escape(s["url"])}" target="_blank" rel="noopener">{html.escape(s["name"])}</a></li>'
+        for s in L.SOURCES
+    )
+    body = f"""<div class="abc"><style>{_one_line_css(CSS)}</style>
+<p>로또·즉석복권 등 <b>복권 당첨금</b>을 넣으면 떼는 세금(소득세 + 지방소득세)과 <b>실제로 받는 금액</b>을 바로 계산합니다.
+200만 원 이하는 세금이 없고, 넘으면 3억 원까지 22%, 3억 원을 넘는 부분은 33%를 뗍니다.</p>
+<div class="abc-card"><div class="abc-grid">
+<div><label for="lt-prize">당첨금</label><input id="lt-prize" inputmode="numeric" value="2000000000"><div class="abc-hint" id="lt-prize-h"></div></div>
+<div><label for="lt-exp">필요경비 (선택)</label><input id="lt-exp" inputmode="numeric" value="0" placeholder="0"><div class="abc-hint">당첨된 복권을 산 돈 (예: 로또 1게임 1,000원)</div></div>
+</div>
+<div class="abc-jump">{chips}</div></div>
+<div class="abc-card" aria-live="polite">
+<div class="abc-sub">실제로 받는 금액</div>
+<div class="abc-big" id="lt-result">-</div>
+<div class="abc-sub" id="lt-sub"></div>
+<div id="lt-warn"></div>
+<div class="abc-tablewrap" style="margin-top:12px"><table class="abc-kv"><tbody id="lt-breakdown"></tbody></table></div>
+</div>
+<noscript><p>이 계산기는 자바스크립트가 필요합니다. 아래 표를 참고하세요.</p></noscript>
+<h2>계산 방법</h2>
+<ul>
+<li><b>200만 원 이하</b>: 세금이 없습니다 (소득세법 제84조). 200만 원을 넘으면 넘는 부분이 아니라 <b>당첨금 전체</b>에 세금이 붙습니다.</li>
+<li><b>소득세</b>: 3억 원까지 20%, 3억 원을 넘는 부분 30% (소득세법 제129조).</li>
+<li><b>지방소득세</b>: 소득세의 10% (지방세법 제103조의13). 그래서 실제로는 22%·33%를 뗍니다.</li>
+<li><b>빠른 계산</b>: 3억 원이 넘으면 세금 ≈ 당첨금 × 33% − 3,300만 원. (예: 20억 원 → 세금 {won(ex1['total'])}원, 실수령 {won(ex1['net'])}원)</li>
+<li>세금은 당첨금을 받을 때 떼는 것으로 끝납니다(분리과세). 종합소득세 신고에 다시 넣지 않습니다.</li>
+</ul>
+<h2>당첨금별 실수령액 표</h2>
+<div class="abc-tablewrap"><table><thead><tr><th>당첨금</th><th>세금 합계</th><th>실수령액</th><th>실제 세율</th></tr></thead><tbody>{rows}</tbody></table></div>
+<p class="abc-sub">필요경비 없이 계산했습니다. 세금의 10원 미만은 버립니다.</p>
+<h2>이 계산기가 반영하지 않는 것</h2>
+<ul>
+<li><b>연금복권처럼 나눠 받는 당첨금</b>: 200만 원 기준은 나눠 받는 금액을 모두 합쳐 판단합니다(소득세법 제84조). 매달 떼는 세금은 이 계산기와 다를 수 있습니다.</li>
+<li>받은 당첨금을 가족 등에게 주면 별도로 증여세를 따져야 합니다.</li>
+<li>당첨금은 지급 개시일부터 <b>1년</b> 안에 받아야 합니다. 지나면 복권기금으로 넘어갑니다(복권 및 복권기금법 제9조).</li>
+</ul>
+<h2>계산 근거 (공식 출처)</h2><ul class="abc-sub">{sources}</ul>
+<p class="abc-sub">기준 확인일: {L.CHECKED_AT} · 참고용 계산 결과이며, 실제 원천징수액은 지급처 계산을 따릅니다.</p>
+<script>{js}</script>
+<script>{ui_js}</script>
+</div>"""
+    return Page(
+        slug="lotto-tax-calculator",
+        title="로또·복권 당첨금 실수령액 계산기 (세금 22%·33% 자동 계산)",
+        html=_compact(body),
+        description="로또·복권 당첨금을 넣으면 소득세·지방소득세와 실수령액을 바로 계산 (200만 원 비과세, 3억 원 초과분 33%)",
+    )
+
+
+LOTTO_UI_JS = """
+(function(){
+  var E = window.AutoblogLotto;
+  function $(id){ return document.getElementById("lt-" + id); }
+  function num(id){ return Math.max(0, Math.floor(Number(String($(id).value).replace(/[^0-9]/g, "")) || 0)); }
+  function fmt(n){ return (Math.round(n) || 0).toLocaleString("ko-KR"); }
+  function hangul(n){
+    if (!n) return "";
+    var e = Math.floor(n / 100000000), m = Math.floor((n % 100000000) / 10000), w = n % 10000, s = "";
+    if (e) s += e + "억 ";
+    if (m) s += fmt(m) + "만 ";
+    if (w && !e) s += fmt(w);
+    return s.replace(/ $/, "") + "원";
+  }
+  function run(){
+    var r = E.compute(num("prize"), num("exp"));
+    $("prize-h").textContent = hangul(r.prize);
+    $("result").textContent = fmt(r.net) + "원";
+    $("sub").textContent = r.tax_free ? "200만 원 이하라 세금이 없습니다." :
+      ("세금 " + fmt(r.total) + "원 (" + hangul(r.total) + ") · 실제 세율 " + r.rate.toFixed(1) + "%");
+    var warn = "";
+    if (!r.tax_free && r.net < 2000000) warn = "200만 원을 조금 넘어 당첨금 전체에 22%가 붙었습니다. 200만 원을 받을 때보다 적게 받습니다.";
+    $("warn").innerHTML = warn ? '<div class="abc-note" style="margin-top:10px">' + warn + "</div>" : "";
+    var rows = [["당첨금", r.prize]];
+    if (!r.tax_free) {
+      if (r.expense) rows.push(["필요경비", -r.expense]);
+      rows.push(["소득세 (3억 원까지 20%)", -r.tax_base]);
+      if (r.tax_high) rows.push(["소득세 (3억 원 넘는 부분 30%)", -r.tax_high]);
+      rows.push(["지방소득세 (소득세의 10%)", -r.local_tax], ["세금 합계", -r.total]);
+    }
+    rows.push(["실수령액", r.net]);
+    var h = "";
+    for (var i = 0; i < rows.length; i++) {
+      var v = rows[i][1], strong = rows[i][0] === "실수령액" || rows[i][0] === "세금 합계";
+      h += "<tr><td>" + (strong ? "<b>" + rows[i][0] + "</b>" : rows[i][0]) + "</td><td>" + (v < 0 ? "\\u2212" + fmt(-v) : fmt(v)) + "원</td></tr>";
+    }
+    $("breakdown").innerHTML = h;
+  }
+  var chips = document.querySelectorAll(".abc .abc-jump a[data-v]");
+  for (var j = 0; j < chips.length; j++) chips[j].addEventListener("click", function(){ $("prize").value = this.getAttribute("data-v"); run(); });
+  var els = document.querySelectorAll(".abc input");
+  for (var i = 0; i < els.length; i++) els[i].addEventListener("input", run);
+  run();
+})();
+"""
+
+
 def _js_ascii(js: str) -> str:
     """스크립트 속 한글·기호를 \\uXXXX 로 바꾼다.
 
@@ -805,6 +923,7 @@ def build_pages(year: int | None = None) -> list[Page]:
     cg_years = [y for y in cg_years if y <= latest]
     if cg_years:
         pages.append(capital_gains_calculator_page(cg_years[-1]))
+    pages.append(lotto_calculator_page())
     return pages
 
 
