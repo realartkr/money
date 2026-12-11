@@ -29,6 +29,7 @@ published_at: '2026-12-11T10:19:02+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/kospi-sidecar-circuit-breaker-guide.html
 remote_id: '4953686274810725323'
+updated_at: '2026-12-11T10:42:44+09:00'
 ---
 
 ![코스피 매도 사이드카 발동, 뜻과 서킷브레이커 차이](../assets/posts/m0028/01-cover.jpg)
