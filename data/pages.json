@@ -32,7 +32,7 @@
     "description": "연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음",
     "url": "https://realartstock.blogspot.com/p/resources.html",
     "remote_id": "2143649511418789586",
-    "updated_at": "2026-12-09T23:45:59+09:00"
+    "updated_at": "2026-12-11T17:10:26+09:00"
   },
   "privacy-policy": {
     "title": "개인정보처리방침",
@@ -47,5 +47,12 @@
     "url": "https://realartstock.blogspot.com/p/contact.html",
     "remote_id": "4381324536715353984",
     "updated_at": "2026-12-09T23:46:00+09:00"
+  },
+  "lotto-tax-calculator": {
+    "title": "로또·복권 당첨금 실수령액 계산기 (세금 22%·33% 자동 계산)",
+    "description": "로또·복권 당첨금을 넣으면 소득세·지방소득세와 실수령액을 바로 계산 (200만 원 비과세, 3억 원 초과분 33%)",
+    "url": "https://realartstock.blogspot.com/p/lotto-tax-calculator.html",
+    "remote_id": "7802038434988459861",
+    "updated_at": "2026-12-11T17:10:25+09:00"
   }
 }
