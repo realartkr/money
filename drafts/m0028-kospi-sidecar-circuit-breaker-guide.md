@@ -1,6 +1,6 @@
 ---
 id: m0028
-status: approved
+status: published
 title: 코스피 매도 사이드카 발동 뜻은? 서킷브레이커와 차이·발동 기준 한눈에 (12월 11일)
 slug: kospi-sidecar-circuit-breaker-guide
 category: 생활비 절약
@@ -25,6 +25,10 @@ sources:
 - https://v.daum.net/v/20260707144324150
 - https://biz.sbs.co.kr/amp/article/20000340396
 approved_at: '2026-12-11T10:18:34+09:00'
+published_at: '2026-12-11T10:19:02+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/kospi-sidecar-circuit-breaker-guide.html
+remote_id: '4953686274810725323'
 ---
 
 ![코스피 매도 사이드카 발동, 뜻과 서킷브레이커 차이](../assets/posts/m0028/01-cover.jpg)
