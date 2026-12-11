@@ -83,39 +83,6 @@ const artHtml = (rel, pos) => /\.svg$/i.test(rel)
   ? fs.readFileSync(path.resolve(SPEC_DIR, rel), 'utf8')
   : `<img src="${dataUri(rel)}" style="width:100%;height:100%;object-fit:cover;object-position:${pos || 'center'};display:block">`;
 
-// 블로그 목록 썸네일은 블로거가 표지 가운데를 잘라 만든다 (PC 정사각형 = 가운데 630px, 휴대폰 3:2 = 가운데 945px).
-// 그래서 글씨(게시판·제목·부제·블로그 이름)를 모두 가운데 600px 안에 둔다. 넘치는 줄은 .fit 으로 글씨를 줄인다.
-function coverCenter(c, art) {
-  const lines = s => esc(s).split('\n').map(l => `<span class="fit">${l.replace(/\[\[(.+?)\]\]/g, '<em>$1</em>').replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')}</span>`).join('');
-  return `<style>
-    .cover { width: ${W}px; height: 630px; padding: 54px 300px 46px; color: #fff; position: relative; overflow: hidden;
-             background: linear-gradient(135deg, ${C.brand} 0%, ${C.brandDark} 100%);
-             display: flex; flex-direction: column; align-items: center; text-align: center; }
-    .cover > * { position: relative; z-index: 2; }
-    .cover .art { position: absolute; inset: 0; z-index: 0; }
-    .cover .art svg { width: 100%; height: 100%; display: block; }
-    .cover .shade { position: absolute; inset: 0; z-index: 1;
-                    background: linear-gradient(90deg, rgba(10,28,68,.18) 0%, rgba(10,28,68,.80) 25%, rgba(10,28,68,.80) 75%, rgba(10,28,68,.18) 100%); }
-    .cover .ring { position: absolute; right: -120px; bottom: -160px; width: 520px; height: 520px; border-radius: 50%;
-                   border: 70px solid rgba(255,255,255,.07); z-index: 0; }
-    .cover .tag { font-size: 26px; font-weight: 700; padding: 8px 22px; border-radius: 999px;
-                  background: rgba(255,255,255,.16); border: 2px solid rgba(255,255,255,.35); }
-    .cover .fit { display: block; white-space: nowrap; width: 600px; }
-    .cover h1 { margin-top: auto; font-size: ${c.size || 68}px; font-weight: 800; line-height: 1.22; letter-spacing: -2px;
-                text-shadow: 0 2px 14px rgba(0,0,0,.45); }
-    .cover h1 em { font-style: normal; color: ${C.accent}; }
-    .cover .bar { width: 110px; height: 9px; border-radius: 5px; background: ${C.accent}; margin: 26px 0 20px; flex: none; }
-    .cover .sub { font-size: 27px; font-weight: 500; opacity: .95; letter-spacing: -0.5px; line-height: 1.45; margin-bottom: auto;
-                  text-shadow: 0 2px 10px rgba(0,0,0,.45); }
-    .cover .site { font-size: 21px; font-weight: 700; opacity: .8; letter-spacing: .5px; text-shadow: 0 1px 10px rgba(0,0,0,.6); }
-  </style>
-  <div class="cover">${art ? `<div class="art">${art}</div><div class="shade"></div>` : '<div class="ring"></div>'}
-    <div class="tag">${esc(c.tag)}</div>
-    <h1>${lines(c.title)}</h1>
-    <div class="bar"></div><div class="sub">${lines(c.sub || '')}</div>
-    <div class="site">생활 정보 노트</div></div>`;
-}
-
 const T = {
   shots(c) {
     const n = c.items.length;
@@ -138,7 +105,6 @@ const T = {
   cover(c) {
     // c.art: cards.json 기준 SVG 일러스트 경로 → 배경 전체에 깔고 왼쪽에 어두운 그라데이션을 얹어 글씨를 읽기 쉽게
     const art = c.art ? artHtml(c.art, c.pos) : '';
-    if ((c.layout || 'center') === 'center') return coverCenter(c, art);
     return `<style>
       .cover { width: ${W}px; height: 630px; padding: 70px 80px; color: #fff; position: relative; overflow: hidden;
                background: linear-gradient(135deg, ${C.brand} 0%, ${C.brandDark} 100%); display: flex; flex-direction: column; }
@@ -304,12 +270,6 @@ const T = {
     if (!make) throw new Error(`모르는 카드 종류: ${card.type}`);
     await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${BASE}</style></head><body>${make(card)}</body></html>`);
     await page.evaluate(() => document.fonts.ready);
-    // .fit: 한 줄이 칸보다 길면 그 줄만 글씨를 줄인다 (표지 글씨가 썸네일 잘림 영역 밖으로 나가지 않게)
-    await page.evaluate(() => document.querySelectorAll('.fit').forEach(el => {
-      let size = parseFloat(getComputedStyle(el).fontSize);
-      const min = size * 0.6;
-      while (el.scrollWidth > el.clientWidth + 1 && size > min) { size -= 1; el.style.fontSize = size + 'px'; }
-    }));
     const el = await page.$('body > div:last-of-type');
     const out = path.join(outDir, card.file);
     // 그라데이션 표지는 PNG 가 무거워서 .jpg 로 저장할 수 있다
