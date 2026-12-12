@@ -1,6 +1,6 @@
 ---
 id: m0029
-status: draft
+status: approved
 title: 로또 당첨금 세금 얼마? 1등 실수령액 계산법과 200만 원·3억 원 기준 (금액별 표)
 slug: lotto-prize-tax-take-home
 category: 정부지원·세금
@@ -22,6 +22,7 @@ sources:
 - https://www.law.go.kr/법령/소득세법
 - https://www.law.go.kr/법령/지방세법
 - https://www.law.go.kr/법령/복권및복권기금법
+approved_at: '2026-12-12T20:10:10+09:00'
 ---
 
 ![로또 당첨금 세금과 실수령액](../assets/posts/m0029/01-cover.jpg)
