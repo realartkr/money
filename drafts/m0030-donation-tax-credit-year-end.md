@@ -1,6 +1,6 @@
 ---
 id: m0030
-status: approved
+status: published
 title: 김유정 1억 기부 화제, 나도 기부하면 세금 얼마 돌려받을까? 기부금 세액공제 15%·30%와 고향사랑 10만 원 정리
 slug: donation-tax-credit-year-end
 category: 정부지원·세금
@@ -25,6 +25,10 @@ sources:
 - https://www.news1.kr/entertain/celebrity-topic/6384649
 - https://www.tenasia.co.kr/article/2026121143854
 approved_at: '2026-12-12T20:12:14+09:00'
+published_at: '2026-12-12T20:12:31+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/donation-tax-credit-year-end.html
+remote_id: '4707392430796653757'
 ---
 
 ![김유정 1억 기부와 기부금 세액공제](../assets/posts/m0030/01-cover.jpg)
