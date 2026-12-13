@@ -1,6 +1,6 @@
 ---
 id: m0031
-status: approved
+status: published
 title: 순자산 상위 20%·10% 기준은 얼마? 2026 가계금융복지조사로 보는 우리 집 자산 순위 (구간별 표)
 slug: net-worth-percentile-2026
 category: 생활비 절약
@@ -20,6 +20,10 @@ fact_check: []
 sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156792146
 approved_at: '2026-12-13T17:32:52+09:00'
+published_at: '2026-12-13T17:33:20+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/net-worth-percentile-2026.html
+remote_id: '8765030112471934530'
 ---
 
 ![순자산 상위 몇 퍼센트](../assets/posts/m0031/01-cover.jpg)
