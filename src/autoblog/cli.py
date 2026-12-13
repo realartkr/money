@@ -40,6 +40,7 @@ def _publisher_factory(cfg):
                 os.environ.get("BLOGGER_CLIENT_ID", ""),
                 os.environ.get("BLOGGER_CLIENT_SECRET", ""),
                 os.environ.get("BLOGGER_REFRESH_TOKEN", ""),
+                boards=[c.name for c in cfg.site.categories],
             )
         if cfg.publish.target == "wordpress":
             from .publishers.wordpress import WordPressPublisher

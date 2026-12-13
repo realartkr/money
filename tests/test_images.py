@@ -198,15 +198,19 @@ def test_blogger_update_uses_patch_and_keeps_address():
             return httpx2.Response(200, json={"access_token": "AT"})
         if req.url.path.endswith("/byurl"):
             return httpx2.Response(200, json={"id": "7"})
+        if req.method == "GET":
+            # 블로거에 지금 달린 라벨: 옛 게시판 라벨 + 운영자가 직접 단 '자료실'
+            return httpx2.Response(200, json={"labels": ["IT·전자기기", "자료실"]})
         seen.append((req.method, req.url.path, json.loads(req.content)))
         return httpx2.Response(200, json={"id": "999", "url": "https://my.blogspot.com/2026/12/x.html"})
 
     pub = BloggerPublisher(BloggerConfig(blog_url="https://my.blogspot.com"), "cid", "secret", "rtok",
-                           transport=httpx2.MockTransport(handler))
+                           transport=httpx2.MockTransport(handler), boards=["생활비 절약", "IT·전자기기"])
     d = Draft(meta={"id": "m1", "title": "새 제목", "category": "생활비 절약"}, body="", path=None)
     out = pub.update("999", d, "<p>본문</p>")
+    # 게시판 라벨은 새 게시판으로 바꾸고, 직접 단 '자료실' 라벨은 남긴다
     assert seen == [("PATCH", "/blogger/v3/blogs/7/posts/999",
-                     {"title": "새 제목", "content": "<p>본문</p>", "labels": ["생활비 절약"]})]
+                     {"title": "새 제목", "content": "<p>본문</p>", "labels": ["생활비 절약", "자료실"]})]
     seen.clear()
     pub.update("999", d, '<p><img src="https://cdn.x/a.jpg?x=1&amp;y=2" alt=""></p><img src="https://cdn.x/b.png">')
     assert seen[0][2]["images"] == [{"url": "https://cdn.x/a.jpg?x=1&y=2"}]

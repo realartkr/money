@@ -38,7 +38,10 @@ class BloggerPublisher:
         client_secret: str,
         refresh_token: str,
         transport: httpx2.BaseTransport | None = None,
+        boards: list[str] | None = None,
     ):
+        # 게시판 이름들: 글을 고칠 때 게시판 라벨만 바꾸고, 운영자가 블로거에서 직접 단 라벨(예: 자료실)은 남긴다
+        self.boards = set(boards or [])
         if not cfg.blog_url or "○○" in cfg.blog_url or not cfg.blog_url.startswith("http"):
             raise PublishError("config.yaml 의 publish.blogger.blog_url 에 내 블로그 주소를 적어 주세요.")
         missing = [
@@ -141,12 +144,15 @@ class BloggerPublisher:
         return {"url": url, "remote_id": post.get("id")}
 
     def update(self, remote_id: str, draft: Draft, body_html: str) -> dict:
-        """올린 글의 제목·본문·게시판만 고친다 (PATCH: 주소·게시 날짜·댓글은 그대로)."""
+        """올린 글의 제목·본문·게시판만 고친다 (PATCH: 주소·게시 날짜·댓글, 직접 단 라벨은 그대로)."""
         blog_id = self.blog()["id"]
+        labels = self.labels_for(draft)
+        current = self._api("GET", f"/blogs/{blog_id}/posts/{remote_id}", params={"fields": "labels"})
+        labels += [x for x in current.get("labels", []) if x not in labels and x not in self.boards]
         post = self._api(
             "PATCH",
             f"/blogs/{blog_id}/posts/{remote_id}",
-            json={"title": draft.title, "content": body_html, "labels": self.labels_for(draft)}
+            json={"title": draft.title, "content": body_html, "labels": labels}
             | ({"images": _cover(body_html)} if _cover(body_html) else {}),
         )
         return {"url": post.get("url", ""), "remote_id": post.get("id", remote_id)}
