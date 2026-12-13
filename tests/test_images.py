@@ -244,3 +244,26 @@ def test_affiliate_banner_is_allowed_and_kept(make_app):
     assert banner.count("target=") == 1 and 'rel="sponsored nofollow noopener"' in banner
     assert 'referrerpolicy="unsafe-url"' in banner
     assert 'src="https://img.coupangcdn.com/b.jpg"' in banner and 'width="120" height="240"' in banner
+
+
+def test_blogger_location_is_added_to_posts_and_can_be_set_alone():
+    seen = []
+
+    def handler(req):
+        if "oauth2" in str(req.url):
+            return httpx2.Response(200, json={"access_token": "AT"})
+        if req.url.path.endswith("/byurl"):
+            return httpx2.Response(200, json={"id": "7"})
+        if req.method == "GET":
+            return httpx2.Response(200, json={"labels": []})
+        seen.append((req.method, json.loads(req.content)))
+        return httpx2.Response(200, json={"id": "9", "url": "u", "location": {"name": "대한민국 서울특별시"}})
+
+    cfg = BloggerConfig(blog_url="https://my.blogspot.com", location="대한민국 서울특별시",
+                        location_lat=37.5665, location_lng=126.978)
+    pub = BloggerPublisher(cfg, "cid", "secret", "rtok", transport=httpx2.MockTransport(handler))
+    seoul = {"name": "대한민국 서울특별시", "lat": 37.5665, "lng": 126.978}
+    assert pub.set_location("9") == {"url": "u", "location": "대한민국 서울특별시"}
+    assert seen[-1] == ("PATCH", {"location": seoul})
+    pub.update("9", Draft(meta={"id": "m1", "title": "t", "category": "생활비 절약"}, body="", path=None), "<p>b</p>")
+    assert seen[-1][1]["location"] == seoul

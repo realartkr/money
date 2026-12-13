@@ -113,6 +113,7 @@ def main(argv: list[str] | None = None) -> int:
     sub.add_parser("publish", help="승인된 초안 발행")
     p = sub.add_parser("update", help="올린 글을 초안 파일 내용으로 고치기")
     p.add_argument("ids", help="글 id (쉼표로 여러 개, 예: m0001,m0002)")
+    sub.add_parser("relocate", help="올린 글 전부의 위치를 config 의 위치(서울)로 맞추기")
     p = sub.add_parser("recheck", help="초안 품질검사 다시 하기")
     p.add_argument("id")
     p = sub.add_parser("unpublish", help="올린 글 내리기")
@@ -145,6 +146,8 @@ def main(argv: list[str] | None = None) -> int:
             pipeline.unpublish(app, args.id)
         elif args.cmd == "update":
             pipeline.update_published(app, [x.strip() for x in args.ids.split(",") if x.strip()])
+        elif args.cmd == "relocate":
+            pipeline.relocate_published(app)
         elif args.cmd == "recheck":
             pipeline.recheck(app, args.id)
         elif args.cmd == "publish":

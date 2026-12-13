@@ -90,6 +90,9 @@ class WordPressConfig:
 class BloggerConfig:
     blog_url: str = ""
     status: str = "publish"
+    location: str = ""          # 글 위치 이름 (비우면 넣지 않음)
+    location_lat: float = 0.0
+    location_lng: float = 0.0
 
 
 @dataclass

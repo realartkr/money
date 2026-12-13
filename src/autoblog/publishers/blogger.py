@@ -118,6 +118,20 @@ class BloggerPublisher:
         category = str(draft.meta.get("category") or "").strip()
         return [category[:LABELS_MAX_CHARS]] if category else []
 
+    def location(self) -> dict:
+        """config 의 위치(예: 서울). 비어 있으면 넣지 않는다 (블로거 편집 화면 지도에 엉뚱한 곳이 찍히는 것 방지)."""
+        if not self.cfg.location:
+            return {}
+        return {"location": {"name": self.cfg.location, "lat": self.cfg.location_lat, "lng": self.cfg.location_lng}}
+
+    def set_location(self, remote_id: str) -> dict:
+        """올린 글의 위치만 바꾼다 (본문·제목·라벨은 그대로)."""
+        if not self.location():
+            raise PublishError("config.yaml 의 publish.blogger.location 이 비어 있습니다.")
+        blog_id = self.blog()["id"]
+        post = self._api("PATCH", f"/blogs/{blog_id}/posts/{remote_id}", json=self.location())
+        return {"url": post.get("url", ""), "location": (post.get("location") or {}).get("name", "")}
+
     def publish(self, draft: Draft, body_html: str) -> dict:
         blog_id = self.blog()["id"]
         body = {
@@ -125,7 +139,7 @@ class BloggerPublisher:
             "title": draft.title,
             "content": body_html,
             "labels": self.labels_for(draft),
-        }
+        } | self.location()
         if _cover(body_html):
             body["images"] = _cover(body_html)
         is_draft = self.cfg.status == "draft"
@@ -153,6 +167,7 @@ class BloggerPublisher:
             "PATCH",
             f"/blogs/{blog_id}/posts/{remote_id}",
             json={"title": draft.title, "content": body_html, "labels": labels}
+            | self.location()
             | ({"images": _cover(body_html)} if _cover(body_html) else {}),
         )
         return {"url": post.get("url", ""), "remote_id": post.get("id", remote_id)}

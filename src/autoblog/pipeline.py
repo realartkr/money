@@ -389,6 +389,25 @@ def update_published(app: App, keys: list[str]) -> list[Draft]:
     return done
 
 
+def relocate_published(app: App) -> int:
+    """올린 글 전부의 위치를 config 의 위치(publish.blogger.location)로 맞춘다. 본문·제목·라벨은 그대로다."""
+    publisher = app.publisher_factory()
+    if not hasattr(publisher, "set_location"):
+        raise ValueError("이 발행 대상은 글 위치를 지원하지 않습니다.")
+    n = 0
+    for d in app.drafts.all():
+        if d.status != "published" or not d.meta.get("remote_id"):
+            continue
+        try:
+            out = publisher.set_location(str(d.meta["remote_id"]))
+        except PublishError as e:
+            app.say(f"[{d.id}] 위치 설정 실패: {e}")
+            continue
+        n += 1
+        app.say(f"[{d.id}] 위치 설정 완료: {out.get('location', '')}")
+    return n
+
+
 def recheck(app: App, key: str) -> Draft:
     """초안 파일을 직접 고친 뒤 품질검사를 다시 돌려 checks 를 새로 적는다."""
     draft = app.drafts.find(key)

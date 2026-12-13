@@ -76,6 +76,9 @@ publish:
   blogger:
     blog_url: "https://realartstock.blogspot.com"
     status: publish                        # publish(바로 공개) | draft(임시글로 올리기)
+    location: "대한민국 서울특별시"          # 글 편집 화면의 '위치' (비우면 넣지 않음)
+    location_lat: 37.5665
+    location_lng: 126.9780
   wordpress:
     url: "https://example.com"   # ← 워드프레스 쓸 때 바꾸세요
     status: publish              # publish(바로 공개) | draft(임시글로 올리기)
