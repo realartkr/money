@@ -32,7 +32,7 @@
     "description": "연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음",
     "url": "https://realartstock.blogspot.com/p/resources.html",
     "remote_id": "2143649511418789586",
-    "updated_at": "2026-12-11T17:10:26+09:00"
+    "updated_at": "2026-12-13T22:00:04+09:00"
   },
   "privacy-policy": {
     "title": "개인정보처리방침",
@@ -46,7 +46,7 @@
     "description": "생활 정보 노트 운영자에게 글 오류 제보, 계산기 문의, 개인정보 요청을 보내는 곳",
     "url": "https://realartstock.blogspot.com/p/contact.html",
     "remote_id": "4381324536715353984",
-    "updated_at": "2026-12-09T23:46:00+09:00"
+    "updated_at": "2026-12-13T22:00:06+09:00"
   },
   "lotto-tax-calculator": {
     "title": "로또·복권 당첨금 실수령액 계산기 (세금 22%·33% 자동 계산)",
@@ -54,5 +54,12 @@
     "url": "https://realartstock.blogspot.com/p/lotto-tax-calculator.html",
     "remote_id": "7802038434988459861",
     "updated_at": "2026-12-11T17:10:25+09:00"
+  },
+  "about": {
+    "title": "블로그 소개",
+    "description": "생활 정보 노트가 어떤 블로그인지, 글과 계산기를 어떤 원칙으로 만드는지 안내",
+    "url": "https://realartstock.blogspot.com/p/about.html",
+    "remote_id": "7848316062430137549",
+    "updated_at": "2026-12-13T22:00:06+09:00"
   }
 }
