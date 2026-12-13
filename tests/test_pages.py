@@ -173,7 +173,7 @@ def test_each_page_links_to_other_calculators(make_app, project):
     assert "다른 계산기" in html and "/p/salary-table-2026.html" in html and "/p/salary-calculator.html" not in html
 
 
-def test_resources_page_lists_calculators_and_boards(make_app, project):
+def test_resources_page_lists_only_calculators(make_app, project):
     app = make_app()
     pub = FakePagePublisher()
     app.publisher_factory = lambda: pub
@@ -181,7 +181,8 @@ def test_resources_page_lists_calculators_and_boards(make_app, project):
     assert [t for t, _ in pub.calls] == ["자료실"]
     html = (project / "pages" / "resources.html").read_text(encoding="utf-8")
     assert html.count('class="abc-card"') == 5
-    assert "/search/label/%EC%A0%95%EB%B6%80%EC%A7%80%EC%9B%90%C2%B7%EC%84%B8%EA%B8%88" in html  # 정부지원·세금
+    # 자료실에는 계산기·표만: 게시판(라벨) 링크나 글 목록은 넣지 않는다
+    assert "/search/label/" not in html and "게시판" not in html
 
 
 def test_page_scripts_are_ascii_only():
@@ -211,7 +212,7 @@ def test_info_pages_published_but_not_listed_as_calculators(make_app, project):
     html = (project / "pages" / "privacy-policy.html").read_text(encoding="utf-8")
     assert "<!--" not in html and "\n" not in html.strip() and "다른 계산기" not in html
     resources = (project / "pages" / "resources.html").read_text(encoding="utf-8")
-    assert "블로그 안내" in resources and "개인정보 처리방침" in resources
+    assert "블로그 안내" not in resources and "privacy-policy" not in resources
     assert resources.count('class="abc-card"') == 5
     calc = (project / "pages" / "salary-calculator.html").read_text(encoding="utf-8")
     assert "privacy-policy" not in calc

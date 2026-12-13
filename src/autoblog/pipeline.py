@@ -484,8 +484,7 @@ def publish_pages(app: App, *, upload: bool = True, year: int | None = None, onl
     registry = app.pages.load()
     info = _info_pages(app.cfg.root)
     if site:
-        posts = [d for d in app.drafts.all() if d.status == "published" and d.meta.get("published_url")]
-        built.append(_resources_page(built, site, app.cfg, registry, info, posts))
+        built.append(_resources_page(built, site, app.cfg, registry, info))
     built.extend(info)
     if only:
         unknown = set(only) - {p.slug for p in built}
@@ -565,15 +564,12 @@ def _info_pages(root) -> list:
     return pages
 
 
-def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | None = None, info: list | None = None,
-                    posts: list | None = None):
-    """자료실: 계산기·표를 한곳에 모은 페이지. 아래에 게시판별 최근 글, 게시판(라벨), 블로그 안내 바로가기도 붙인다.
+def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | None = None, info: list | None = None):
+    """자료실: 계산기·표만 모은 페이지 (지난 기준 계산기·표 포함).
 
-    posts: 발행된 글(Draft) 목록. 글이 하나도 없는 게시판은 빈 화면으로 이어지므로 목록에서 뺀다
-    (애드센스 '게시자 콘텐츠가 없는 화면' 대응). posts 가 비어 있으면 게시판을 모두 보여 준다.
+    글은 게시판(라벨)으로, 블로그 안내(소개·문의·개인정보처리방침)는 메뉴로 따로 찾아가므로 여기에 섞지 않는다.
     """
     import html as _html
-    from urllib.parse import quote
 
     from .calc.pages import CSS, Page, _compact, _one_line_css
 
@@ -583,23 +579,6 @@ def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | No
         f'<p class="abc-sub" style="margin:.4em 0 0">{_html.escape(pg.description)}</p></div>'
         for pg in pages
     )
-    by_board: dict[str, list] = {}
-    for d in sorted(posts or [], key=lambda d: str(d.meta.get("created_at", "")), reverse=True):
-        by_board.setdefault(str(d.meta.get("category", "")), []).append(d)
-    live = [b for b in cfg.site.board_list() if not by_board or by_board.get(b.name)]
-    boards = "".join(
-        f'<li><a href="{base}/search/label/{quote(b.name)}">{_html.escape(b.name)}</a> '
-        f'<span class="abc-sub">{_html.escape(b.description)}</span></li>'
-        for b in live
-    )
-    recent = "".join(
-        f"<h3>{_html.escape(b.name)}</h3><ul>"
-        + "".join(f'<li><a href="{_html.escape(str(d.meta["published_url"]))}">{_html.escape(d.title)}</a></li>'
-                  for d in by_board[b.name][:5])
-        + "</ul>"
-        for b in live if by_board.get(b.name)
-    )
-    recent_html = f"<h2>게시판별 최근 글</h2>{recent}" if recent else ""
     guide = (
         "<h2>계산기 이용 안내</h2><ul>"
         "<li><b>계산 기준</b>: 국가법령정보센터의 법령 원문과 정부 공식 자료에 나온 세율·요율로 계산합니다. "
@@ -610,8 +589,7 @@ def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | No
         "지난 기준 계산기도 이 자료실에 계속 남겨 둡니다.</li></ul>"
     )
     latest = {pg.slug for pg in pages}
-    info = info or []
-    info_slugs = {pg.slug for pg in info}
+    info_slugs = {pg.slug for pg in (info or [])}
     older = sorted(
         (slug, e) for slug, e in (registry or {}).items()
         if slug not in latest and slug not in info_slugs and slug != "resources" and e.get("url")
@@ -620,17 +598,11 @@ def _resources_page(pages: list, site_url: str, cfg: Config, registry: dict | No
         f'<li><a href="{_html.escape(e["url"])}">{_html.escape(e.get("title", slug))}</a></li>' for slug, e in older
     )
     old_html = f"<h2>지난 기준 계산기·표</h2><ul>{old_list}</ul>" if old_list else ""
-    info_list = "".join(
-        f'<li><a href="{_html.escape((registry or {}).get(pg.slug, {}).get("url") or f"{base}/p/{pg.slug}.html")}">'
-        f"{_html.escape(pg.title)}</a></li>"
-        for pg in info
-    )
-    info_html = f"<h2>블로그 안내</h2><ul>{info_list}</ul>" if info_list else ""
     body = (
         f'<div class="abc"><style>{_one_line_css(CSS)}</style>'
-        "<p>연봉·세금 계산기와 표를 모았습니다. 모두 현행 법령 원문의 숫자로 계산하고, "
+        "<p>연봉·세금·복권 계산기와 연봉표를 모았습니다. 모두 현행 법령 원문의 숫자로 계산하고, "
         "입력한 금액은 브라우저 안에서만 계산되어 저장되지 않습니다.</p>"
-        f"{cards}{guide}{old_html}{recent_html}<h2>게시판</h2><ul>{boards}</ul>{info_html}</div>"
+        f"{cards}{guide}{old_html}</div>"
     )
     return Page(slug="resources", title="자료실", html=_compact(body),
-                description="연봉 실수령액·연말정산·양도소득세 계산기와 연봉표 모음")
+                description="연봉 실수령액·연말정산·양도소득세·로또 실수령액 계산기와 연봉표 모음")
