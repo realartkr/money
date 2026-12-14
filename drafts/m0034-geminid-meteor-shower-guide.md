@@ -27,7 +27,7 @@ published_at: '2026-12-14T22:33:07+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/geminid-meteor-shower-guide.html
 remote_id: '8952902155354410551'
-updated_at: '2026-12-14T22:33:47+09:00'
+updated_at: '2026-12-14T22:38:45+09:00'
 ---
 
 ![쌍둥이자리 유성우 보는 법](../assets/posts/m0034/01-cover.jpg)
