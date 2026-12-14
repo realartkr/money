@@ -1,6 +1,6 @@
 ---
 id: m0034
-status: approved
+status: published
 title: '쌍둥이자리 유성우 보는 법: 2026년 극대 시간·방향·관측 요령, 놓쳤다면 다음 유성우는 언제?'
 slug: geminid-meteor-shower-guide
 category: 취미·라이프
@@ -23,6 +23,10 @@ sources:
 - https://starwalk.space/ko/news/geminid-meteor-shower
 - https://starwalk.space/ko/news/meteor-shower-calendar
 approved_at: '2026-12-14T22:32:42+09:00'
+published_at: '2026-12-14T22:33:07+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/geminid-meteor-shower-guide.html
+remote_id: '8952902155354410551'
 ---
 
 ![쌍둥이자리 유성우 보는 법](../assets/posts/m0034/01-cover.jpg)
