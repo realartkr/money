@@ -1,6 +1,6 @@
 ---
 id: m0033
-status: approved
+status: published
 title: '모두의 AI 사용법: 에이닷올·이음큐브·톡톡박사 무료로 쓰는 법 (1532-1000·100번·카카오톡)'
 slug: modu-ai-how-to-use
 category: IT·전자기기
@@ -24,6 +24,10 @@ sources:
 - https://v.daum.net/v/20261214173847190
 - https://v.daum.net/v/20261214191709059
 approved_at: '2026-12-14T22:13:27+09:00'
+published_at: '2026-12-14T22:13:54+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/modu-ai-how-to-use.html
+remote_id: '3424839206065845984'
 ---
 
 ![모두의 AI, 무료로 쓰는 법](../assets/posts/m0033/01-cover.jpg)
