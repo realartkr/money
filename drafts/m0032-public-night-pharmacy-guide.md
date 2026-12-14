@@ -1,6 +1,6 @@
 ---
 id: m0032
-status: approved
+status: published
 title: '공공심야약국 찾는 법: 밤늦게 문 여는 약국 운영시간·위치 확인, 편의점 상비약과 차이 (2026년)'
 slug: public-night-pharmacy-guide
 category: 정부지원·세금
@@ -27,6 +27,10 @@ sources:
 - https://www.korea.kr/briefing/policyBriefingView.do?newsId=148874425
 - https://www.korea.kr/news/policyNewsView.do?newsId=148971270
 approved_at: '2026-12-14T13:16:01+09:00'
+published_at: '2026-12-14T13:16:22+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/public-night-pharmacy-guide.html
+remote_id: '6237236981170850382'
 ---
 
 ![공공심야약국, 밤에 약이 필요할 때](../assets/posts/m0032/01-cover.jpg)
