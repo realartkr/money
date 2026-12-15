@@ -1,6 +1,6 @@
 ---
 id: m0035
-status: approved
+status: published
 title: 2027 공시가격 열람·의견 제출 방법, 단독주택 서울 5.45% 올라
 slug: standard-house-price-2027-review
 category: 정부지원·세금
@@ -29,6 +29,10 @@ sources:
 - https://www.law.go.kr/법령/지방세법시행령
 - https://www.law.go.kr/법령/종합부동산세법
 approved_at: '2026-12-15T23:57:21+09:00'
+published_at: '2026-12-15T23:57:44+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/standard-house-price-2027-review.html
+remote_id: '1650763373806147555'
 ---
 
 ![2027 표준주택 공시가격 열람·의견 제출](../assets/posts/m0035/01-cover.jpg)
