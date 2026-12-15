@@ -29,6 +29,7 @@ published_at: '2026-12-12T20:12:31+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/donation-tax-credit-year-end.html
 remote_id: '4707392430796653757'
+updated_at: '2026-12-15T23:42:11+09:00'
 ---
 
 ![김유정 1억 기부와 기부금 세액공제](../assets/posts/m0030/01-cover.jpg)

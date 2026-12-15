@@ -28,6 +28,7 @@ published_at: '2026-12-07T22:06:32+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/school-visit-reservation-safety-plan.html
 remote_id: '4987448896485372547'
+updated_at: '2026-12-15T23:42:04+09:00'
 ---
 
 ![학교 갈 때 사전 방문 예약, 이렇게 달라집니다](../assets/posts/m0023/01-cover.jpg)

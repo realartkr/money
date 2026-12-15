@@ -30,6 +30,7 @@ published_at: '2026-12-05T19:37:20+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/youth-rent-support-2027.html
 remote_id: '8633537806965377431'
+updated_at: '2026-12-15T23:42:01+09:00'
 ---
 
 ![2027 청년월세 지원: 소득 기준 274만 원, 월 최대 20만 원 최장 24개월](../assets/posts/m0020/01-cover.jpg)

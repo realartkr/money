@@ -26,7 +26,7 @@ published_at: '2026-11-30T23:24:52+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/11/yearend-tax-2026-guide.html
 remote_id: '2021040356089707158'
-updated_at: '2026-12-13T22:02:57+09:00'
+updated_at: '2026-12-15T23:41:53+09:00'
 ---
 
 ![2026년 귀속 연말정산 달라진 점: 자녀세액공제 9세부터, 12월 안에 챙길 공제 6가지](../assets/posts/m0001/01-cover.jpg)

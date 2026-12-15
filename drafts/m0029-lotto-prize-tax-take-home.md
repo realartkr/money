@@ -27,6 +27,7 @@ published_at: '2026-12-12T20:10:31+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/lotto-prize-tax-take-home.html
 remote_id: '3404976798037247557'
+updated_at: '2026-12-15T23:42:10+09:00'
 ---
 
 ![로또 당첨금 세금과 실수령액](../assets/posts/m0029/01-cover.jpg)

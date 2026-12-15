@@ -32,6 +32,7 @@ published_at: '2026-12-02T16:37:01+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/buffett-index-fund-tax-accounts.html
 remote_id: '1697556204779834093'
+updated_at: '2026-12-15T23:41:56+09:00'
 ---
 
 ![버핏이 남긴 투자 조언 S&P500 인덱스펀드, 한국에서는 연금저축·IRP·ISA로 세금 아끼며 따라 하는 법](../assets/posts/m0006/01-cover.jpg)
