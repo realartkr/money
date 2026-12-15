@@ -1,7 +1,7 @@
 ---
 id: m0018
 status: published
-title: '농어촌 기본소득 19개 군 추가: 2027년 월 15만 원 받는 36개 군 명단·신청 조건·사용처'
+title: 농어촌 기본소득 대상 지역 36개 군 명단 (2027년)
 slug: rural-basic-income-2027
 category: 정부지원·세금
 keyword: 농어촌 기본소득 대상 지역

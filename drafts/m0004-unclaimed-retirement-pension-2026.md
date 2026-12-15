@@ -1,7 +1,7 @@
 ---
 id: m0004
 status: published
-title: 미청구 퇴직연금 1,710억 원, 내 것도 있을까? 조회·청구 방법 총정리 (2026)
+title: 미청구 퇴직연금 조회 방법, 1,710억 원 중 내 돈도 있을까
 slug: unclaimed-retirement-pension-2026
 category: 정부지원·세금
 keyword: 미청구 퇴직연금 조회

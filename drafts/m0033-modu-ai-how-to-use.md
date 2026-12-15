@@ -1,7 +1,7 @@
 ---
 id: m0033
 status: published
-title: '모두의 AI 사용법: 에이닷올·이음큐브·톡톡박사 무료로 쓰는 법 (1532-1000·100번·카카오톡)'
+title: 모두의 AI 사용법, 전화·카톡으로 무료로 쓰는 법
 slug: modu-ai-how-to-use
 category: IT·전자기기
 keyword: 모두의 AI 사용법

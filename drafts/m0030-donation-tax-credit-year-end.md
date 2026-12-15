@@ -1,7 +1,7 @@
 ---
 id: m0030
 status: published
-title: 김유정 1억 기부 화제, 나도 기부하면 세금 얼마 돌려받을까? 기부금 세액공제 15%·30%와 고향사랑 10만 원 정리
+title: 기부금 세액공제 얼마 돌려받나, 연말정산 전 확인할 점
 slug: donation-tax-credit-year-end
 category: 정부지원·세금
 keyword: 기부금 세액공제

@@ -1,7 +1,7 @@
 ---
 id: m0022
 status: published
-title: 스쿨존 과태료·범칙금·벌점 얼마? 신호·속도·주정차 위반 금액 한눈에 (2026)
+title: 스쿨존 과태료·벌점 얼마? 위반별 금액 한눈에 (2026)
 slug: school-zone-fine-penalty-points
 category: 생활비 절약
 keyword: 스쿨존 과태료

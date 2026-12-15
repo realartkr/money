@@ -1,7 +1,7 @@
 ---
 id: m0028
 status: published
-title: 코스피 매도 사이드카 발동 뜻은? 서킷브레이커와 차이·발동 기준 한눈에 (12월 11일)
+title: 사이드카 발동 뜻, 서킷브레이커와 차이 한눈에
 slug: kospi-sidecar-circuit-breaker-guide
 category: 생활비 절약
 keyword: 사이드카 발동

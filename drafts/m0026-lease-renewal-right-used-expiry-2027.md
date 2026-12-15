@@ -1,10 +1,10 @@
 ---
 id: m0026
 status: published
-title: 계약갱신권 이미 썼다면? 2027년 전세 만기 때 보증금 인상 한도·묵시적 갱신·이사 체크리스트
+title: 계약갱신권 이미 썼다면, 전세 만기 때 보증금 인상 한도
 slug: lease-renewal-right-used-expiry-2027
 category: 생활비 절약
-keyword: 계약갱신권 만료
+keyword: 계약갱신권
 meta_description: 계약갱신요구권은 1회뿐이라 이미 쓴 전세는 다음 만기 때 5% 상한 없이 새로 합의해야 합니다. 집주인이 통지하지 않으면 묵시적 갱신이 됩니다. 재계약·월세 전환·이사 때 챙길 일을 법 원문으로 정리했습니다.
 tags:
 - 계약갱신권 만료

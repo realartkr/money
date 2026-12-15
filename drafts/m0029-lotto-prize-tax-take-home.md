@@ -1,7 +1,7 @@
 ---
 id: m0029
 status: published
-title: 로또 당첨금 세금 얼마? 1등 실수령액 계산법과 200만 원·3억 원 기준 (금액별 표)
+title: 로또 당첨금 세금 얼마? 1등 실수령액 계산법
 slug: lotto-prize-tax-take-home
 category: 정부지원·세금
 keyword: 로또 당첨금 세금

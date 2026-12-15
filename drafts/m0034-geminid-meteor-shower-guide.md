@@ -1,7 +1,7 @@
 ---
 id: m0034
 status: published
-title: '쌍둥이자리 유성우 보는 법: 2026년 극대 시간·방향·관측 요령, 놓쳤다면 다음 유성우는 언제?'
+title: 쌍둥이자리 유성우 보는 법과 다음 유성우 일정
 slug: geminid-meteor-shower-guide
 category: 취미·라이프
 keyword: 쌍둥이자리 유성우

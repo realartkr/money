@@ -1,10 +1,10 @@
 ---
 id: m0002
 status: published
-title: '다주택자 양도세 중과 유예 종료(2026년 5월 9일): 세금이 얼마나 늘어나나'
+title: 다주택자 양도세 중과 유예 종료, 세금 얼마나 늘어나나
 slug: multi-home-capital-gains-surcharge-2026
 category: 정부지원·세금
-keyword: 다주택자 양도세 중과 유예 종료
+keyword: 다주택자 양도세 중과
 meta_description: 2026년 5월 9일로 다주택자 양도소득세 중과 유예가 끝났습니다. 조정대상지역 2주택자는 기본세율+20%p, 3주택 이상은 +30%p에 장기보유특별공제도 없습니다. 계산 예시와 경과 규정을 법령 기준으로 정리했습니다.
 tags:
 - 양도소득세

@@ -1,7 +1,7 @@
 ---
 id: m0032
 status: published
-title: '공공심야약국 찾는 법: 밤늦게 문 여는 약국 운영시간·위치 확인, 편의점 상비약과 차이 (2026년)'
+title: 공공심야약국 찾는 법, 밤늦게 문 여는 약국 운영시간
 slug: public-night-pharmacy-guide
 category: 정부지원·세금
 keyword: 공공심야약국

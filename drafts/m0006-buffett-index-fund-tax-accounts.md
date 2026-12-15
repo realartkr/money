@@ -1,10 +1,10 @@
 ---
 id: m0006
 status: published
-title: 버핏이 유언에 남긴 투자법 "S&P500 인덱스펀드 90%", 한국에서 세금 아끼며 따라 하기
+title: S&P500 인덱스펀드 버핏 투자법, 연금저축으로 세금 아끼기
 slug: buffett-index-fund-tax-accounts
 category: 정부지원·세금
-keyword: 버핏 S&P500 인덱스펀드 연금저축
+keyword: S&P500 인덱스펀드
 meta_description: 워런 버핏은 아내를 위한 유언에 "현금의 90%는 아주 저렴한 S&P500 인덱스펀드에"라고 적었습니다. 버핏의 실제 서한 내용과 10년 내기 결과, 한국에서 연금저축·IRP·ISA로 세금 혜택을 받으며 투자하는 방법을 세법 원문 기준으로 정리했습니다.
 tags:
 - 워런 버핏

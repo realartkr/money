@@ -1,7 +1,7 @@
 ---
 id: m0021
 status: published
-title: '국민연금 60세 넘어 더 내면 얼마 더 받나: 임의계속가입 조건·보험료와 출생연도별 받는 나이'
+title: 국민연금 임의계속가입 조건, 60세 넘어 더 내면 얼마 더 받나
 slug: national-pension-voluntary-continuation
 category: 정부지원·세금
 keyword: 국민연금 임의계속가입

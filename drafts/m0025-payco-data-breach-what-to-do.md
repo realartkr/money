@@ -1,7 +1,7 @@
 ---
 id: m0025
 status: published
-title: 페이코 개인정보 유출 606만 명, 나도 해당될까? 확인 방법과 명의도용 막는 법 총정리
+title: 페이코 개인정보 유출 조회 방법, 나도 해당될까
 slug: payco-data-breach-what-to-do
 category: IT·전자기기
 keyword: 페이코 개인정보 유출

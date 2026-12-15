@@ -1,7 +1,7 @@
 ---
 id: m0031
 status: published
-title: 순자산 상위 20%·10% 기준은 얼마? 2026 가계금융복지조사로 보는 우리 집 자산 순위 (구간별 표)
+title: 순자산 상위 20%·10% 기준 얼마? 우리 집 자산 순위
 slug: net-worth-percentile-2026
 category: 생활비 절약
 keyword: 순자산 상위 20%

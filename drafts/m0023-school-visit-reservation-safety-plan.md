@@ -1,7 +1,7 @@
 ---
 id: m0023
 status: published
-title: '학교 방문 사전예약제 시행: 학부모·외부인이 학교 갈 때 달라지는 점 (2026 학교 안전 강화 방안)'
+title: 학교 방문 사전예약제, 학부모가 학교 갈 때 달라지는 점
 slug: school-visit-reservation-safety-plan
 category: 정부지원·세금
 keyword: 학교 방문 사전예약제
