@@ -57,6 +57,7 @@ def check_article(
     allowed_urls: set[str],
     allowed_prefixes: list[str],
     other_titles: list[str],
+    keyword: str = "",
 ) -> list[str]:
     issues: list[str] = []
 
@@ -71,8 +72,10 @@ def check_article(
     if re.search(r"^# ", body, flags=re.MULTILINE):
         issues.append(f"{WARN} 본문에 H1(#) 제목이 있습니다. 블로그 제목과 겹칩니다.")
 
-    if not 10 <= len(title) <= 70:
-        issues.append(f"{WARN} 제목 길이가 {len(title)}자입니다 (10~70자 권장).")
+    if not 15 <= len(title) <= 40:
+        issues.append(f"{WARN} 제목 길이가 {len(title)}자입니다 (15~40자 권장, 검색 결과에서 뒤가 잘립니다).")
+    if keyword and keyword.replace(" ", "") not in title.replace(" ", "")[:20]:
+        issues.append(f"{WARN} 검색어 '{keyword}'가 제목 앞 20자 안에 없습니다.")
 
     if not 50 <= len(meta_description) <= 160:
         issues.append(f"{WARN} 요약문(meta_description)이 {len(meta_description)}자입니다 (50~160자 권장).")

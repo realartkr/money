@@ -177,6 +177,7 @@ def write_topic(app: App, topic: Topic) -> Draft:
     other_titles = [d.title for d in app.drafts.all()]
     issues = check_article(
         title=art["title"],
+        keyword=art.get("keyword", ""),
         meta_description=art["meta_description"],
         body=body,
         fact_check=art["fact_check"],
@@ -416,6 +417,7 @@ def recheck(app: App, key: str) -> Draft:
     own = [p["url"] for p in app.pages.published()]
     issues = check_article(
         title=draft.title,
+        keyword=str(draft.meta.get("keyword", "")),
         meta_description=str(draft.meta.get("meta_description", "")),
         body=draft.body,
         fact_check=list(draft.meta.get("fact_check") or []),
