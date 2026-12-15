@@ -26,6 +26,7 @@ published_at: '2026-12-04T10:11:10+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/rural-basic-income-2027.html
 remote_id: '7785157418524694346'
+updated_at: '2026-12-15T23:41:59+09:00'
 ---
 
 ![농어촌 기본소득 19개 군 추가: 2027년부터 36개 군 주민 1인당 월 15만 원](../assets/posts/m0018/01-cover.jpg)

@@ -24,7 +24,7 @@ published_at: '2026-12-13T17:33:20+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/net-worth-percentile-2026.html
 remote_id: '8765030112471934530'
-updated_at: '2026-12-13T17:35:24+09:00'
+updated_at: '2026-12-15T23:42:12+09:00'
 ---
 
 ![순자산 상위 몇 퍼센트](../assets/posts/m0031/01-cover.jpg)

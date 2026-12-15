@@ -31,6 +31,7 @@ published_at: '2026-12-14T13:16:22+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/public-night-pharmacy-guide.html
 remote_id: '6237236981170850382'
+updated_at: '2026-12-15T23:42:13+09:00'
 ---
 
 ![공공심야약국, 밤에 약이 필요할 때](../assets/posts/m0032/01-cover.jpg)

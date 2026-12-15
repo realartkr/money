@@ -31,6 +31,7 @@ published_at: '2026-12-08T15:41:18+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/emergency-welfare-support-2027.html
 remote_id: '3769724320087173742'
+updated_at: '2026-12-15T23:42:05+09:00'
 ---
 
 ![긴급복지 생계지원금, 얼마 받을 수 있나](../assets/posts/m0024/01-cover.jpg)

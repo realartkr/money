@@ -28,7 +28,7 @@ published_at: '2026-12-14T22:13:54+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/modu-ai-how-to-use.html
 remote_id: '3424839206065845984'
-updated_at: '2026-12-14T22:23:43+09:00'
+updated_at: '2026-12-15T23:42:13+09:00'
 ---
 
 ![모두의 AI, 무료로 쓰는 법](../assets/posts/m0033/01-cover.jpg)

@@ -27,6 +27,7 @@ published_at: '2026-12-06T14:23:38+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/national-pension-voluntary-continuation.html
 remote_id: '2317484332956007178'
+updated_at: '2026-12-15T23:42:02+09:00'
 ---
 
 ![국민연금 60세 넘어 더 내면 얼마 더 받나: 임의계속가입 조건·보험료·출생연도별 받는 나이](../assets/posts/m0021/01-cover.jpg)
