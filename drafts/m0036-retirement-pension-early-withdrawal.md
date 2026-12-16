@@ -1,6 +1,6 @@
 ---
 id: m0036
-status: draft
+status: approved
 title: 퇴직연금 중도인출 조건, 집 살 때 꺼내 쓰는 법과 세금
 slug: retirement-pension-early-withdrawal
 category: 정부지원·세금
@@ -26,6 +26,7 @@ sources:
 - https://www.law.go.kr/법령/근로자퇴직급여보장법시행령
 - https://www.law.go.kr/법령/소득세법
 - https://www.law.go.kr/법령/소득세법시행령
+approved_at: '2026-12-16T10:12:49+09:00'
 ---
 
 ![퇴직연금 중도인출 조건과 세금](../assets/posts/m0036/01-cover.jpg)
