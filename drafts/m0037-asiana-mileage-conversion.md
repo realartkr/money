@@ -1,6 +1,6 @@
 ---
 id: m0037
-status: approved
+status: published
 title: 아시아나 마일리지 전환, 대한항공 통합 후 비율과 쓰는 법
 slug: asiana-mileage-conversion
 category: 생활비 절약
@@ -21,6 +21,10 @@ fact_check: []
 sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156781685
 approved_at: '2026-12-16T22:48:02+09:00'
+published_at: '2026-12-16T22:48:42+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/asiana-mileage-conversion.html
+remote_id: '8833718623624881676'
 ---
 
 ![아시아나 마일리지 이렇게 바뀝니다](../assets/posts/m0037/01-cover.jpg)
