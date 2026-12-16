@@ -25,6 +25,7 @@ published_at: '2026-12-16T22:48:42+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/asiana-mileage-conversion.html
 remote_id: '8833718623624881676'
+updated_at: '2026-12-16T22:54:01+09:00'
 ---
 
 ![아시아나 마일리지 이렇게 바뀝니다](../assets/posts/m0037/01-cover.jpg)
