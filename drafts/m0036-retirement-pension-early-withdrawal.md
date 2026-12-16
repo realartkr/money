@@ -1,6 +1,6 @@
 ---
 id: m0036
-status: approved
+status: published
 title: 퇴직연금 중도인출 조건, 집 살 때 꺼내 쓰는 법과 세금
 slug: retirement-pension-early-withdrawal
 category: 정부지원·세금
@@ -27,6 +27,10 @@ sources:
 - https://www.law.go.kr/법령/소득세법
 - https://www.law.go.kr/법령/소득세법시행령
 approved_at: '2026-12-16T10:12:49+09:00'
+published_at: '2026-12-16T10:13:13+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/retirement-pension-early-withdrawal.html
+remote_id: '783186972533976215'
 ---
 
 ![퇴직연금 중도인출 조건과 세금](../assets/posts/m0036/01-cover.jpg)
