@@ -1,6 +1,6 @@
 ---
 id: m0038
-status: approved
+status: published
 title: 주담대 한도 2027 달라진다, 연봉 올라도 덜 나오는 이유
 slug: mortgage-limit-dsr-income-2027
 category: 정부지원·세금
@@ -25,6 +25,10 @@ sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156774325
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156793168
 approved_at: '2026-12-17T13:54:21+09:00'
+published_at: '2026-12-17T13:54:45+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/mortgage-limit-dsr-income-2027.html
+remote_id: '4341522930755371614'
 ---
 
 ![주담대 한도 2027 달라지는 점](../assets/posts/m0038/01-cover.jpg)
