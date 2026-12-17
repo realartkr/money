@@ -29,6 +29,7 @@ published_at: '2026-12-17T13:54:45+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/mortgage-limit-dsr-income-2027.html
 remote_id: '4341522930755371614'
+updated_at: '2026-12-17T13:56:00+09:00'
 ---
 
 ![주담대 한도 2027 달라지는 점](../assets/posts/m0038/01-cover.jpg)
