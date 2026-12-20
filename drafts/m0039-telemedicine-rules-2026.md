@@ -1,6 +1,6 @@
 ---
 id: m0039
-status: draft
+status: approved
 title: 비대면 진료 정식 시행, 처음 가는 병원은 약 7일치만
 slug: telemedicine-rules-2026
 category: 정부지원·세금
@@ -22,6 +22,7 @@ checks:
 fact_check: []
 sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156794583
+approved_at: '2026-12-20T23:04:57+09:00'
 ---
 
 ![비대면 진료 정식 시행](../assets/posts/m0039/01-cover.jpg)
