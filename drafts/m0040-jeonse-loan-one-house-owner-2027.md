@@ -1,6 +1,6 @@
 ---
 id: m0040
-status: draft
+status: approved
 title: 전세대출 1주택자 1월부터 깐깐해진다, 보증비율 70%로
 slug: jeonse-loan-one-house-owner-2027
 category: 정부지원·세금
@@ -22,6 +22,7 @@ checks:
 fact_check: []
 sources:
 - https://www.korea.kr/briefing/pressReleaseView.do?newsId=156774325
+approved_at: '2026-12-22T09:26:55+09:00'
 ---
 
 ![전세대출 1주택자 1월부터 달라지는 점](../assets/posts/m0040/01-cover.jpg)
