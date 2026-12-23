@@ -28,6 +28,7 @@ published_at: '2026-12-23T10:40:25+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/kids-product-recall-83-2026.html
 remote_id: '7653221834496948932'
+updated_at: '2026-12-23T10:41:36+09:00'
 ---
 
 ![어린이제품 리콜 83건](../assets/posts/m0041/01-cover.jpg)
