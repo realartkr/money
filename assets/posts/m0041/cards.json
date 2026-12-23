@@ -4,7 +4,7 @@
       "file": "01-cover.jpg",
       "type": "cover",
       "tag": "생활비 절약",
-      "title": "어린이제품 리콜\n[[83건]] 해당 목록",
+      "title": "어린이제품 안전기준\n부적합 [[83건]] 목록",
       "sub": "슬라임·클레이 등 18건 효력상실\n유모차·아기 침대 등 65건 개선명령",
       "art": "art/nursery-stroller-crib-christmas.jpg",
       "pos": "right 50%"
@@ -105,7 +105,7 @@
       "file": "05-steps.png",
       "type": "steps",
       "kicker": "우리 집 제품 확인하는 법",
-      "title": "리콜 해당 여부 확인 4단계",
+      "title": "처분 해당 여부 확인 4단계",
       "items": [
         {
           "title": "라벨 확인",
