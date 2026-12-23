@@ -1,6 +1,6 @@
 ---
 id: m0041
-status: draft
+status: approved
 title: 어린이제품 리콜 83건, 슬라임·유모차 해당 제품 목록
 slug: kids-product-recall-83-2026
 category: 생활비 절약
@@ -23,6 +23,7 @@ sources:
 - https://www.motir.go.kr/attach/viewer/c26df36c4f964b1523b31be51e734922/fd8e542d6e98e5740f0cff6188a56b42/778bdbf5db9ced7c8fd52756c00bf0cd
 - https://v.daum.net/v/20261223075849791
 - https://www.safetykorea.kr/recall/recallBoard
+approved_at: '2026-12-23T10:39:58+09:00'
 ---
 
 ![어린이제품 리콜 83건](../assets/posts/m0041/01-cover.jpg)
