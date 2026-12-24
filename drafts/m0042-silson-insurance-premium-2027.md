@@ -1,6 +1,6 @@
 ---
 id: m0042
-status: draft
+status: approved
 title: 실손보험료 9.2% 인상, 2027년 세대별 얼마나 오르나
 slug: silson-insurance-premium-2027
 category: 생활비 절약
@@ -17,13 +17,12 @@ tags:
 - 보험료 절약
 created_at: '2026-12-24T09:30:00+09:00'
 model: 직접 작성
-checks:
-- '[주의] 사람이 확인해야 할 내용이 1개 있습니다 (fact_check 참고).'
-fact_check:
-- 인상률·예시 금액은 생명·손해보험협회 발표(2026.12.23)를 보도한 뉴스1 기사(12.23·12.24) 기준입니다. 작성 시점에 보험협회·금감원 누리집이 접속되지 않아 원문 대조가 필요합니다.
+checks: []
+fact_check: []
 sources:
 - https://v.daum.net/v/20261224062106165
 - https://v.daum.net/v/20261223165054113
+approved_at: '2026-12-24T15:33:54+09:00'
 ---
 
 ![실손보험료 9.2% 인상](../assets/posts/m0042/01-cover.jpg)
