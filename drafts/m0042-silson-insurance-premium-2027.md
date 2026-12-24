@@ -27,6 +27,7 @@ published_at: '2026-12-24T15:34:25+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/silson-insurance-premium-2027.html
 remote_id: '766273295213946486'
+updated_at: '2026-12-24T15:35:14+09:00'
 ---
 
 ![실손보험료 9.2% 인상](../assets/posts/m0042/01-cover.jpg)
