@@ -1,6 +1,6 @@
 ---
 id: m0042
-status: approved
+status: published
 title: 실손보험료 9.2% 인상, 2027년 세대별 얼마나 오르나
 slug: silson-insurance-premium-2027
 category: 생활비 절약
@@ -23,6 +23,10 @@ sources:
 - https://v.daum.net/v/20261224062106165
 - https://v.daum.net/v/20261223165054113
 approved_at: '2026-12-24T15:33:54+09:00'
+published_at: '2026-12-24T15:34:25+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/silson-insurance-premium-2027.html
+remote_id: '766273295213946486'
 ---
 
 ![실손보험료 9.2% 인상](../assets/posts/m0042/01-cover.jpg)
