@@ -1,6 +1,6 @@
 ---
 id: m0043
-status: draft
+status: approved
 title: 출산크레딧 2027 둘째 15개월, 첫째 출생일 따라 달라져
 slug: childbirth-credit-2027
 category: 정부지원·세금
@@ -23,6 +23,7 @@ fact_check: []
 sources:
 - https://www.law.go.kr/법령/국민연금법
 - https://www.law.go.kr/법령/국민연금법시행령
+approved_at: '2026-12-26T01:06:45+09:00'
 ---
 
 ![출산크레딧 2027 둘째 15개월](../assets/posts/m0043/01-cover.jpg)
