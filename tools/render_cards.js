@@ -238,6 +238,48 @@ const T = {
       <div class="chk"><div class="ic"></div><div class="t">${rich(t)}</div></div>`).join('')}</div>${foot(c)}</div>`;
   },
 
+  // 달력: year, months:[1..], holidays:{"MM-DD":"이름"}, subs:["MM-DD"](대체공휴일), leave:["MM-DD"](연차 추천일)
+  calendar(c) {
+    const pad = n => String(n).padStart(2, '0');
+    const H = c.holidays || {}, S = new Set(c.subs || []), L = new Set(c.leave || []);
+    const month = m => {
+      const first = new Date(Date.UTC(c.year, m - 1, 1)).getUTCDay();
+      const last = new Date(Date.UTC(c.year, m, 0)).getUTCDate();
+      let cells = '<div class="e"></div>'.repeat(first);
+      for (let d = 1; d <= last; d++) {
+        const k = `${pad(m)}-${pad(d)}`, wd = (first + d - 1) % 7;
+        const cls = [H[k] || S.has(k) ? 'h' : '', L.has(k) ? 'lv' : '', wd === 0 ? 'sun' : wd === 6 ? 'sat' : ''].join(' ');
+        const tag = S.has(k) ? '<i>대체</i>' : L.has(k) ? '<i>연차</i>' : '';
+        cells += `<div class="d ${cls}"><span>${d}</span>${tag}</div>`;
+      }
+      const notes = Object.keys(H).filter(k => k.startsWith(pad(m) + '-')).map(k => [k, `${+k.slice(3)}일 ${esc(H[k])}`])
+        .concat([...S].filter(k => k.startsWith(pad(m) + '-')).map(k => [k, `${+k.slice(3)}일 대체공휴일`]))
+        .sort((x, y) => x[0] < y[0] ? -1 : 1).map(x => x[1]);
+      return `<div class="mon"><div class="mh">${m}월</div><div class="grid">${'일월화수목금토'.split('').map((w, i) =>
+        `<div class="w${i === 0 ? ' sun' : i === 6 ? ' sat' : ''}">${w}</div>`).join('')}${cells}</div>
+        <div class="nt">${notes.length ? notes.join(' · ') : '공휴일 없음'}</div></div>`;
+    };
+    return `<style>
+      .legend { display: flex; gap: 30px; margin-top: 26px; font-size: 24px; color: ${C.sub}; }
+      .legend span { display: inline-flex; align-items: center; gap: 10px; }
+      .legend em { width: 26px; height: 26px; border-radius: 7px; display: inline-block; }
+      .cal { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 44px; margin-top: 30px; }
+      .mh { font-size: 34px; font-weight: 800; color: ${C.brandDark}; margin-bottom: 10px; }
+      .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+      .w { text-align: center; font-size: 20px; font-weight: 700; color: ${C.faint}; padding: 4px 0; }
+      .d { height: 58px; border-radius: 9px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+           font-size: 26px; font-weight: 600; color: ${C.ink}; line-height: 1; }
+      .d i { font-style: normal; font-size: 14px; font-weight: 800; margin-top: 3px; }
+      .sun, .h { color: #d9363e; } .sat { color: ${C.bar}; }
+      .d.h { background: #fde4e4; color: #c8242c; font-weight: 800; }
+      .d.lv { background: #d6f5ef; color: #0b7a6c; font-weight: 800; }
+      .nt { font-size: 19px; color: ${C.sub}; margin-top: 8px; line-height: 1.45; min-height: 56px; letter-spacing: -0.3px; }
+    </style>
+    <div class="card">${head(c)}<div class="legend"><span><em style="background:#fde4e4;border:2px solid #e8888c"></em>공휴일 (대체 = 대체공휴일)</span>
+      <span><em style="background:#d6f5ef;border:2px solid #6cc9b9"></em>연차 추천일</span></div>
+      <div class="cal">${c.months.map(month).join('')}</div>${foot(c)}</div>`;
+  },
+
   table(c) {
     return `<style>
       table { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 29px; }
