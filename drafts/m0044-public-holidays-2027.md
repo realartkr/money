@@ -28,6 +28,7 @@ published_at: '2026-12-27T00:32:20+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/public-holidays-2027.html
 remote_id: '4266333373194461448'
+updated_at: '2026-12-27T01:06:00+09:00'
 ---
 
 ![2027 공휴일 총정리](../assets/posts/m0044/01-cover.jpg)
