@@ -1,6 +1,6 @@
 ---
 id: m0044
-status: approved
+status: published
 title: 2027 공휴일 총정리, 3일 이상 연휴 10번
 slug: public-holidays-2027
 category: 취미·라이프
@@ -24,6 +24,10 @@ sources:
 - https://www.law.go.kr/법령/국경일에관한법률
 - https://www.law.go.kr/법령/근로기준법시행령
 approved_at: '2026-12-27T00:31:47+09:00'
+published_at: '2026-12-27T00:32:20+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/public-holidays-2027.html
+remote_id: '4266333373194461448'
 ---
 
 ![2027 공휴일 총정리](../assets/posts/m0044/01-cover.jpg)
