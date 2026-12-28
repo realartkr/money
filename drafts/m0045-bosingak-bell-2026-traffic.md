@@ -1,6 +1,6 @@
 ---
 id: m0045
-status: approved
+status: published
 title: 제야의 종 타종, 종각역 밤 11시부터 무정차
 slug: bosingak-bell-2026-traffic
 category: 취미·라이프
@@ -22,6 +22,10 @@ fact_check: []
 sources:
 - https://www.seoul.go.kr/story/bell/pc.html
 approved_at: '2026-12-28T09:11:36+09:00'
+published_at: '2026-12-28T09:12:04+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/bosingak-bell-2026-traffic.html
+remote_id: '540354175601426589'
 ---
 
 ![제야의 종 타종, 종각역 밤 11시부터 무정차](../assets/posts/m0045/01-cover.jpg)
