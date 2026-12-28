@@ -26,6 +26,7 @@ published_at: '2026-12-28T09:12:04+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/bosingak-bell-2026-traffic.html
 remote_id: '540354175601426589'
+updated_at: '2026-12-28T10:12:08+09:00'
 ---
 
 ![제야의 종 타종, 종각역 밤 11시부터 무정차](../assets/posts/m0045/01-cover.jpg)
