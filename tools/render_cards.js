@@ -27,6 +27,17 @@ const C = {
   brand: '#1659b8', brandDark: '#0c3f8a', accent: '#5fe0d2', bar: '#257de0', barSoft: '#9dc8f7',
 };
 
+// 게시판별 색 (spec.theme 또는 card.theme 에 게시판 이름이나 키를 적는다)
+const THEMES = {
+  gov:  { brand: '#1659b8', brandDark: '#0c3f8a', accent: '#5fe0d2', bar: '#257de0', barSoft: '#9dc8f7', soft: '#eaf2fd' },
+  save: { brand: '#14895c', brandDark: '#0b5e3f', accent: '#ffd84d', bar: '#1fa36f', barSoft: '#a6e3c8', soft: '#e7f6ef' },
+  it:   { brand: '#5a46d6', brandDark: '#3b2a9e', accent: '#7ee0ff', bar: '#6c5ce7', barSoft: '#c6bff6', soft: '#efedfd' },
+  life: { brand: '#e2603a', brandDark: '#a83d1d', accent: '#ffd27a', bar: '#f07a52', barSoft: '#f8c6b3', soft: '#fdf0ea' },
+};
+const THEME_OF = { '정부지원·세금': 'gov', '생활비 절약': 'save', 'IT·전자기기': 'it', '취미·라이프': 'life' };
+const BASE_C = { ...C, soft: '#eaf2fd' };
+function useTheme(name) { Object.assign(C, BASE_C, THEMES[THEME_OF[name] || name] || {}); }
+
 function ensureFont() {
   try {
     if (execSync('fc-list', { encoding: 'utf8' }).includes('Pretendard')) return;
@@ -48,7 +59,7 @@ const esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 // **강조** 만 허용, 줄바꿈은 \n
 const rich = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/\n/g, '<br>');
 
-const BASE = `
+const BASE = () => `
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { width: ${W}px; font-family: Pretendard, sans-serif; color: ${C.ink}; background: ${C.bg};
        -webkit-font-smoothing: antialiased; word-break: keep-all; }
@@ -280,6 +291,78 @@ const T = {
       <div class="cal">${c.months.map(month).join('')}</div>${foot(c)}</div>`;
   },
 
+  // big: 숫자 하나를 크게 (휴대폰에서도 읽히게 글자를 크게 쓴다)
+  //   pre(위 작은 글), value, unit, post(아래 한 줄), chips: ["라벨|값", ...]
+  big(c) {
+    return `<style>
+      .bigc { width: ${W}px; padding: 80px 84px 56px; background: ${C.soft}; position: relative; }
+      .bigc .k { display: inline-block; font-size: 34px; font-weight: 800; color: #fff; background: ${C.brand};
+                 padding: 10px 26px; border-radius: 999px; }
+      .bigc .pre { font-size: 50px; font-weight: 700; margin-top: 46px; letter-spacing: -1px; line-height: 1.3; }
+      .bigc .val { font-size: 190px; font-weight: 900; color: ${C.brand}; letter-spacing: -6px; line-height: 1.05; margin-top: 14px; }
+      .bigc .val small { font-size: 90px; letter-spacing: -2px; margin-left: 10px; }
+      .bigc .post { font-size: 44px; font-weight: 600; color: ${C.sub}; margin-top: 18px; letter-spacing: -0.8px; line-height: 1.4; }
+      .bigc .chips { display: flex; flex-direction: column; gap: 18px; margin-top: 50px; }
+      .bigc .chip { display: flex; justify-content: space-between; align-items: center; background: #fff; border-radius: 22px;
+                    padding: 28px 36px; font-size: 42px; font-weight: 700; letter-spacing: -0.8px; box-shadow: 0 6px 18px rgba(0,0,0,.05); }
+      .bigc .chip span:last-child { color: ${C.brand}; font-weight: 900; }
+      .bigc .foot { border-top-color: rgba(0,0,0,.08); font-size: 26px; }
+    </style>
+    <div class="bigc">${c.kicker ? `<div class="k">${esc(c.kicker)}</div>` : ''}
+      <div class="pre">${rich(c.pre)}</div>
+      <div class="val">${esc(c.value)}${c.unit ? `<small>${esc(c.unit)}</small>` : ''}</div>
+      ${c.post ? `<div class="post">${rich(c.post)}</div>` : ''}
+      ${c.chips ? `<div class="chips">${c.chips.map(s => { const [a, b] = String(s).split('|'); return `<div class="chip"><span>${rich(a)}</span><span>${rich(b ?? '')}</span></div>`; }).join('')}</div>` : ''}
+      ${foot(c)}</div>`;
+  },
+
+  // compare: 지금 → 바뀌면 (rows: [[항목, 지금, 바뀌면], ...])
+  compare(c) {
+    const L = c.labels || ['지금', '바뀌면'];
+    return `<style>
+      .cmp { margin-top: 44px; display: flex; flex-direction: column; gap: 26px; }
+      .cmp .it { background: ${C.panel}; border-radius: 26px; padding: 30px 36px; }
+      .cmp .nm { font-size: 36px; font-weight: 800; letter-spacing: -0.6px; }
+      .cmp .ln { display: grid; grid-template-columns: 1fr 70px 1fr; align-items: center; margin-top: 18px; }
+      .cmp .a, .cmp .b2 { border-radius: 18px; padding: 20px 24px; text-align: center; font-size: 42px; letter-spacing: -1px; }
+      .cmp .a { background: #fff; color: ${C.faint}; font-weight: 700; }
+      .cmp .b2 { background: ${C.brand}; color: #fff; font-weight: 900; }
+      .cmp .a small, .cmp .b2 small { display: block; font-size: 24px; font-weight: 700; margin-bottom: 4px; opacity: .8; letter-spacing: 0; }
+      .cmp .b2 b { color: #fff; }
+      .cmp .ar { text-align: center; font-size: 46px; font-weight: 900; color: ${C.brand}; }
+      .card.cmpc h2 { font-size: 60px; }
+    </style>
+    <div class="card cmpc">${head(c)}<div class="cmp">${c.rows.map(r => `
+      <div class="it"><div class="nm">${rich(r[0])}</div><div class="ln">
+        <div class="a"><small>${esc(L[0])}</small>${rich(r[1])}</div><div class="ar">→</div>
+        <div class="b2"><small>${esc(L[1])}</small>${rich(r[2])}</div></div></div>`).join('')}</div>${foot(c)}</div>`;
+  },
+
+  // bars: 휴대폰용 큰 세로 막대 (items 3~5개: {label, value, display})
+  bars(c) {
+    const max = Math.max(...c.items.map(t => t.value));
+    const hl = i => isHl(c, i, c.items.length - 1);
+    const H = 420, n = c.items.length, cw = Math.floor((W - 144) / n);
+    return `<style>
+      .card.barc h2 { font-size: 60px; }
+      .bp { display: flex; align-items: flex-end; height: ${H + 90}px; margin-top: 40px; border-bottom: 4px solid ${C.ink}; }
+      .bc { width: ${cw}px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; }
+      .bc .v { font-size: 44px; font-weight: 900; letter-spacing: -1.2px; margin-bottom: 14px; color: ${C.sub}; white-space: nowrap; }
+      .bc .v.hl { color: ${C.brand}; font-size: 52px; }
+      .bc .b { width: ${Math.min(150, cw - 40)}px; border-radius: 16px 16px 0 0; background: ${C.barSoft}; }
+      .bc .b.hl { background: ${C.brand}; }
+      .bl { display: flex; padding-top: 18px; }
+      .bl div { width: ${cw}px; text-align: center; font-size: 36px; font-weight: 700; color: ${C.sub}; line-height: 1.3; letter-spacing: -0.6px; }
+      .bl div.hl { color: ${C.ink}; font-weight: 900; }
+      .bn { font-size: 32px; color: ${C.sub}; margin-top: 30px; line-height: 1.5; letter-spacing: -0.5px; }
+    </style>
+    <div class="card barc">${head(c)}
+      <div class="bp">${c.items.map((t, i) => `<div class="bc"><div class="v${hl(i) ? ' hl' : ''}">${esc(t.display ?? t.value)}</div>
+        <div class="b${hl(i) ? ' hl' : ''}" style="height:${Math.max(10, Math.round(t.value / max * H))}px"></div></div>`).join('')}</div>
+      <div class="bl">${c.items.map((t, i) => `<div class="${hl(i) ? 'hl' : ''}">${esc(t.label).replace(/\n/g, '<br>')}</div>`).join('')}</div>
+      ${c.note ? `<div class="bn">${rich(c.note)}</div>` : ''}${foot(c)}</div>`;
+  },
+
   table(c) {
     return `<style>
       table { width: 100%; border-collapse: collapse; margin-top: 36px; font-size: 29px; }
@@ -308,9 +391,10 @@ const T = {
   const page = await browser.newPage({ viewport: { width: W, height: 800 }, deviceScaleFactor: 1 });
   for (const card of spec.cards) {
     if (only && card.file !== only) continue;
+    useTheme(card.theme || spec.theme || 'gov');
     const make = T[card.type];
     if (!make) throw new Error(`모르는 카드 종류: ${card.type}`);
-    await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${BASE}</style></head><body>${make(card)}</body></html>`);
+    await page.setContent(`<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>${BASE()}</style></head><body>${make(card)}</body></html>`);
     await page.evaluate(() => document.fonts.ready);
     const el = await page.$('body > div:last-of-type');
     const out = path.join(outDir, card.file);
