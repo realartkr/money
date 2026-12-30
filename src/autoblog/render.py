@@ -32,6 +32,29 @@ BOX_OPEN = ('<div style="background:#f4f7fb;border-left:4px solid #1659b8;border
             'padding:14px 18px;margin:20px 0;font-style:normal">')
 
 
+# 블로거 테마에는 표 꾸밈이 없어 칸 구분이 안 보이고 휴대폰에서 글자가 뒤엉킨다 → 표에 직접 스타일을 붙인다
+TABLE_WRAP = '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin:20px 0">'
+TABLE_STYLE = "width:100%;border-collapse:collapse;font-size:14px;line-height:1.5;word-break:keep-all"
+TH_STYLE = ("background:#f2f5f9;color:#191c22;font-weight:700;text-align:left;padding:8px 10px;"
+            "border:1px solid #dde3ec;border-bottom:2px solid #c3cddb")
+TD_STYLE = "padding:8px 10px;border:1px solid #e3e7ee;text-align:left;vertical-align:top"
+
+
+def _fix_tables(out: str) -> str:
+    out = re.sub(r"<table>", f'{TABLE_WRAP}<table style="{TABLE_STYLE}">', out).replace("</table>", "</table></div>")
+    # 짧은 칸(금액·이름)은 줄바꿈하지 않아야 "약 10만 / 원"처럼 끊기지 않는다. 긴 칸만 줄바꿈한다.
+    def cell(tag: str, style: str, limit: int):
+        def fix(m: re.Match) -> str:
+            text = html.unescape(re.sub(r"<[^>]+>", "", m.group(2)))
+            nowrap = ";white-space:nowrap" if len(text.strip()) <= limit else ""
+            return f'<{tag} style="{style}{nowrap}">{m.group(2)}</{tag}>'
+        return fix
+
+    out = re.sub(r"<th(?:\s[^>]*)?>(?P<c>)(.*?)</th>", cell("th", TH_STYLE, 8), out, flags=re.S)
+    out = re.sub(r"<td(?:\s[^>]*)?>(?P<c>)(.*?)</td>", cell("td", TD_STYLE, 12), out, flags=re.S)
+    return out
+
+
 def _fix_images(out: str, image_resolver) -> str:
     """그림에 주소(상대 경로 → CDN)·크기·지연 로딩·반응형 스타일을 붙인다."""
     first = True
@@ -62,6 +85,7 @@ def to_html(body: str, affiliate_urls: list[str], site_url: str = "", image_reso
     """image_resolver(src) -> (주소, (가로, 세로) | None): 초안 속 그림 경로를 블로그용 주소로 바꾼다."""
     out = md.markdown(body, extensions=["extra", "sane_lists"], output_format="html")
     out = _fix_images(out, image_resolver)
+    out = _fix_tables(out)
     out = re.sub(r"<blockquote>\s*", BOX_OPEN, out).replace("</blockquote>", "</div>")
     affiliates = {normalize_url(u) for u in affiliate_urls}
     own = normalize_url(site_url) if site_url else ""
