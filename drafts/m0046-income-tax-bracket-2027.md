@@ -1,6 +1,6 @@
 ---
 id: m0046
-status: approved
+status: published
 title: 소득세 과표 상향, 연봉 5천만 원이면 연 19만 원 줄어
 slug: income-tax-bracket-2027
 category: 정부지원·세금
@@ -25,6 +25,10 @@ sources:
 - https://www.president.go.kr/briefings/e3YYRLY0
 - https://www.law.go.kr/법령/소득세법
 approved_at: '2026-12-30T09:35:03+09:00'
+published_at: '2026-12-30T09:35:34+09:00'
+published_to: blogger
+published_url: https://realartstock.blogspot.com/2026/12/income-tax-bracket-2027.html
+remote_id: '8516624128245992511'
 ---
 
 ![소득세 과표 상향, 연봉 5천만 원이면 연 19만 원 줄어](../assets/posts/m0046/01-cover.jpg)
