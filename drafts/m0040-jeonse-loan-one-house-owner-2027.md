@@ -27,6 +27,7 @@ published_at: '2026-12-22T09:27:28+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/jeonse-loan-one-house-owner-2027.html
 remote_id: '7499156378482210790'
+updated_at: '2026-12-30T09:57:33+09:00'
 ---
 
 ![전세대출 1주택자 1월부터 달라지는 점](../assets/posts/m0040/01-cover.jpg)

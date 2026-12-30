@@ -27,6 +27,7 @@ published_at: '2026-12-20T23:05:31+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/telemedicine-rules-2026.html
 remote_id: '2027058345681897877'
+updated_at: '2026-12-30T09:57:31+09:00'
 ---
 
 ![비대면 진료 정식 시행](../assets/posts/m0039/01-cover.jpg)
