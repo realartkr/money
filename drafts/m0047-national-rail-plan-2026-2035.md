@@ -26,6 +26,7 @@ published_at: '2026-12-30T22:37:00+09:00'
 published_to: blogger
 published_url: https://realartstock.blogspot.com/2026/12/national-rail-plan-2026-2035.html
 remote_id: '6840336923081817384'
+updated_at: '2026-12-30T23:17:34+09:00'
 ---
 
 ![국가철도망 구축계획 확정, 새 철도 75개 우리 동네는?](../assets/posts/m0047/01-cover.jpg)
